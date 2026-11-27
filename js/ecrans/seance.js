@@ -12,7 +12,7 @@ import { lireTout, ecrire, supprimer, lireReglage, protegerDonnees } from '../do
 import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
 import { note, meilleure, decrireSerie, forceEstimee } from '../calculs.js';
-import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour } from '../outils.js';
+import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour, vibrer } from '../outils.js';
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
@@ -254,7 +254,7 @@ async function enregistrer() {
   const premiere = mesSeries.length === 0;
   mesSeries.unshift(serie);
   if (premiere) protegerDonnees();
-  if (navigator.vibrate) navigator.vibrate(record ? [30, 60, 30, 60, 140] : 12);
+  vibrer(record ? [30, 60, 30, 60, 140] : 12);
   afficherMessage(record ? `Nouveau record : ${decrireSerie(serie, mode)}` : `Série enregistrée : ${decrireSerie(serie, mode)}`, record ? 3200 : 2200);
   // Pour le minuteur de repos (étape 5) et le résumé de séance (étape 6)
   document.dispatchEvent(new CustomEvent('vmax:serie', { detail: { serie, record } }));

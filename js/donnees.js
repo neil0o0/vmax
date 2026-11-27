@@ -25,7 +25,7 @@ export const REGLAGES_PAR_DEFAUT = {
   preferences: { theme: 'rouge', themeAuto: true },
   profils: [{ id: PROFIL_PAR_DEFAUT, nom: 'Moi', couleur: '#FF3B30' }],
   profilActif: PROFIL_PAR_DEFAUT,
-  minuteur: { reposAuto: true, duree: 120 },          // durée en secondes
+  minuteur: { reposAuto: true, duree: 120, son: true, ecranAllume: true }, // durée en secondes
   exercicesPerso: [],                                  // { groupe, nom, mode: 'charge' ou 'corps' }
   exercicesMasques: [],                                // 'Groupe||Exercice'
   listeComplements: ['Créatine', 'Collagène', 'Magnésium', 'Oméga-3', 'Whey (matin)', 'Whey (soir)'],

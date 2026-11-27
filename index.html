@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/seance.css">
+  <link rel="stylesheet" href="css/minuteur.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -137,12 +138,51 @@
       </div>
     </section>
 
+    <!-- Minuteur de repos (voir js/ecrans/minuteur.js) -->
     <section class="ecran" id="ecran-minuteur" aria-labelledby="titre">
-      <div class="vide">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/></svg>
-        <span class="vide-titre">Bientôt ici</span>
-        <span class="vide-texte">Le minuteur de repos arrive à l'étape 5, avec le son de fin.</span>
+      <div class="minuteur-carte">
+        <div class="anneau">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="anneau-fond" cx="100" cy="100" r="88"/>
+            <circle class="anneau-plein" id="anneauPlein" cx="100" cy="100" r="88"/>
+          </svg>
+          <div class="anneau-centre">
+            <span class="anneau-temps nombre" id="tempsRestant" role="timer">02:00</span>
+            <span class="anneau-etat" id="etatMinuteur">Prêt</span>
+          </div>
+        </div>
+
+        <div class="options-minuteur">
+          <button class="option-minuteur" id="optionSon" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <span id="optionSonTexte">Son activé</span>
+          </button>
+          <button class="option-minuteur" id="optionEcran" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+            <span id="optionEcranTexte">Écran allumé</span>
+          </button>
+        </div>
+
+        <div class="ajuster-minuteur">
+          <button type="button" id="moins15" aria-label="Enlever 15 secondes">−15 s</button>
+          <button type="button" id="plus15" aria-label="Ajouter 15 secondes">+15 s</button>
+        </div>
+
+        <div class="durees" id="dureesRepos" role="radiogroup" aria-label="Durée du repos">
+          <button type="button" role="radio" data-secondes="60" aria-checked="false">1 min</button>
+          <button type="button" role="radio" data-secondes="90" aria-checked="false">1:30</button>
+          <button type="button" role="radio" data-secondes="120" aria-checked="true">2 min</button>
+          <button type="button" role="radio" data-secondes="180" aria-checked="false">3 min</button>
+        </div>
       </div>
+
+      <button class="bouton bouton-principal" type="button" id="boutonMinuteur">
+        <svg id="iconeLecture" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg id="iconePause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" hidden><path d="M9 6v12M15 6v12"/></svg>
+        <span id="boutonMinuteurTexte">Démarrer</span>
+      </button>
+      <button class="bouton-texte" type="button" id="boutonReinitialiser">Réinitialiser</button>
+      <p class="note">Le son retentit si VMAX est ouverte. Sur iPhone, coupe le mode silencieux pour l'entendre ; ta musique n'est pas interrompue.</p>
     </section>
 
     <section class="ecran" id="ecran-supplements" aria-labelledby="titre">
@@ -165,7 +205,27 @@
           <span class="interrupteur"><input type="checkbox" id="themeAuto"><span></span></span>
         </label>
       </div>
-      <p class="note">Les autres réglages (profils, poids du corps, minuteur, exercices) arrivent à l'étape 10.</p>
+      <p class="note">Les autres réglages (profils, poids du corps, exercices) arrivent à l'étape 10.</p>
+
+      <div class="etiquette">Minuteur</div>
+      <div class="carte">
+        <label class="ligne">
+          <span class="ligne-titre">Repos auto après une série</span>
+          <span class="interrupteur"><input type="checkbox" id="reglageReposAuto"><span></span></span>
+        </label>
+        <button class="ligne" type="button" id="reglageDuree">
+          <span class="ligne-titre">Durée du repos</span>
+          <span class="ligne-valeur" id="reglageDureeValeur">2 min</span>
+        </button>
+        <label class="ligne">
+          <span class="ligne-titre">Son de fin de repos</span>
+          <span class="interrupteur"><input type="checkbox" id="reglageSon"><span></span></span>
+        </label>
+        <label class="ligne" id="ligneReglageEcran">
+          <span class="ligne-titre">Écran allumé pendant le repos</span>
+          <span class="interrupteur"><input type="checkbox" id="reglageEcran"><span></span></span>
+        </label>
+      </div>
 
       <div class="etiquette">Sauvegarde</div>
       <div class="carte">
@@ -226,6 +286,11 @@
       <button class="bouton" type="button" id="importValider">Importer</button>
     </div>
   </dialog>
+
+  <!-- Pastille du repos en cours, au-dessus des onglets (voir js/ecrans/minuteur.js) -->
+  <button class="repos-flottant" id="reposFlottant" type="button" hidden aria-label="Ouvrir le minuteur">
+    <span class="repos-point" aria-hidden="true"></span><span class="repos-mot">Repos</span><span class="nombre" id="reposFlottantTemps">02:00</span>
+  </button>
 
   <div class="message" id="message" role="status" aria-live="polite"></div>
 

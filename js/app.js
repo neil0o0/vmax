@@ -12,6 +12,7 @@ import { afficherMessage, dateLisible } from './outils.js';
 import { VERSION } from './version.js';
 import { EXERCICES, mettreAJourCatalogue } from './exercices.js';
 import { brancherSeance, afficherChoix, afficherSaisie, titreSaisie, retourSaisie } from './ecrans/seance.js';
+import { brancherMinuteur, afficherMinuteur, afficherReglagesMinuteur, changementEcran } from './ecrans/minuteur.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -36,9 +37,9 @@ const ECRANS = {
   saisie:      { titre: titreSaisie, onglet: 'seance', retour: { texte: retourSaisie, ecran: 'seance' }, afficher: () => afficherSaisie() },
   progres:     { titre: 'Progrès' },
   ranked:      { titre: 'Ranked' },
-  minuteur:    { titre: 'Minuteur' },
+  minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
   supplements: { titre: 'Suppléments' },
-  reglages:    { titre: 'Réglages', afficher: () => afficherReglagesDonnees() },
+  reglages:    { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
 };
 const ECRAN_PAR_DEFAUT = 'seance';
 
@@ -200,6 +201,7 @@ function afficherEcran(nom) {
   if (ecran.retour) document.getElementById('retourTexte').textContent = ecran.retour.texte();
 
   window.scrollTo(0, 0);
+  changementEcran(nom);
   rafraichirEcran(nom);
 }
 
@@ -275,6 +277,7 @@ document.getElementById('version').textContent = VERSION;
 appliquerTheme();
 brancherSauvegarde();
 brancherSeance({ allerA });
+brancherMinuteur({ allerA }).catch(() => {});
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

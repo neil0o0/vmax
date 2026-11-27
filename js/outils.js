@@ -12,6 +12,13 @@ export function afficherMessage(texte, duree = 2600) {
   minuterieMessage = setTimeout(() => el.classList.remove('visible'), duree);
 }
 
+/* ---------- Vibration (Android ; l'iPhone ne vibre pas depuis une app web) ---------- */
+export function vibrer(motif) {
+  // Le navigateur refuse tant que la personne n'a pas encore touché l'app
+  const autorise = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  if (navigator.vibrate && autorise) navigator.vibrate(motif);
+}
+
 /* ---------- Texte sans danger dans le HTML ----------
    À utiliser pour tout texte tapé par quelqu'un (nom d'exercice, de profil…) */
 export function echapper(texte) {
