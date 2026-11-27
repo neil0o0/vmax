@@ -10,6 +10,7 @@ import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donnees
 import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
 import { afficherMessage, dateLisible } from './outils.js';
 import { VERSION } from './version.js';
+import { EXERCICES, mettreAJourCatalogue } from './exercices.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -138,6 +139,8 @@ async function afficherReglagesDonnees() {
 
   document.getElementById('nombreSeries').textContent = nombreSeries.toLocaleString('fr-FR');
   document.getElementById('listeProfils').textContent = reglages.profils.map(p => p.nom).join(', ');
+  const perso = reglages.exercicesPerso.length;
+  document.getElementById('nombreExercices').textContent = EXERCICES.length + (perso ? ` + ${perso} perso` : '');
   document.getElementById('protectionValeur').textContent = protegees ? 'Activée' : 'Pas encore';
   document.getElementById('protectionTexte').textContent = protegees
     ? "Le téléphone n'effacera pas tes données tout seul."
@@ -243,3 +246,10 @@ afficherEcran(ecranDepuisAdresse());
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {
   afficherMessage("Le stockage du téléphone n'est pas disponible : tes séries ne pourront pas être enregistrées.", 6000);
 });
+
+// Nouvelle liste d'exercices : met à jour les noms des séries déjà enregistrées (une seule fois)
+mettreAJourCatalogue().then((renommees) => {
+  if (!renommees) return;
+  afficherMessage(`Liste des exercices mise à jour : ${renommees} série${renommees > 1 ? 's' : ''} sous un nouveau nom`, 4000);
+  rafraichirEcran(ecranDepuisAdresse());
+}).catch(() => { /* réessayé au prochain lancement */ });

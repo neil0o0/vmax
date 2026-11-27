@@ -14,6 +14,7 @@ import {
 } from './donnees.js';
 import { afficherMessage, echapper, cleDuJour, dateLisible, joursEntre, pluriel } from './outils.js';
 import { VERSION } from './version.js';
+import { serieAJour, persoAJour, masquesAJour } from './exercices.js';
 
 const FORMAT = 4;                 // format des fichiers de cette app (l'ancienne app était au format 3)
 const JOURS_ENTRE_RAPPELS = 14;   // rappel de sauvegarde toutes les 2 semaines
@@ -210,10 +211,12 @@ function lireNouveauFormat(c) {
     }
   });
 
-  // Seuls les réglages connus sont repris
+  // Seuls les réglages connus sont repris (sauf la version de la liste d'exercices, propre à chaque téléphone)
   const reglages = {};
   const bruts = c.reglages && typeof c.reglages === 'object' ? c.reglages : {};
-  Object.keys(REGLAGES_PAR_DEFAUT).forEach((nom) => { if (bruts[nom] !== undefined) reglages[nom] = bruts[nom]; });
+  Object.keys(REGLAGES_PAR_DEFAUT).forEach((nom) => {
+    if (bruts[nom] !== undefined && nom !== 'versionCatalogue') reglages[nom] = bruts[nom];
+  });
 
   const avecId = (liste) => (Array.isArray(liste) ? liste.filter((x) => x && typeof x === 'object' && x.id) : []);
   return {
@@ -257,9 +260,9 @@ export async function importer(analyse) {
   ]);
   const appVide = seriesActuelles.length === 0;
 
-  // Séries
+  // Séries, avec les noms d'exercices à jour (un fichier ancien garde les anciens noms)
   const ids = new Set(seriesActuelles.map((s) => s.id));
-  const nouvelles = analyse.series.filter((s) => !ids.has(s.id));
+  const nouvelles = analyse.series.filter((s) => !ids.has(s.id)).map(serieAJour);
 
   // Compléments
   const parCle = new Map(complementsActuels.map((c) => [c.cle, c]));
@@ -271,8 +274,10 @@ export async function importer(analyse) {
     if (Object.keys(coches).length > Object.keys(actuel.coches).length) complements.push({ ...actuel, coches });
   });
 
-  // Réglages
-  const venus = analyse.reglages;
+  // Réglages, avec les noms d'exercices à jour
+  const venus = { ...analyse.reglages };
+  if (venus.exercicesPerso) venus.exercicesPerso = persoAJour(venus.exercicesPerso);
+  if (venus.exercicesMasques) venus.exercicesMasques = masquesAJour(venus.exercicesMasques);
   const reglages = {};
   if (appVide) {
     Object.keys(venus).forEach((nom) => { if (nom !== 'sauvegarde') reglages[nom] = venus[nom]; });

@@ -14,6 +14,7 @@ Les données de chaque personne restent sur son propre téléphone.
 | Le texte d'un écran | `index.html` |
 | Le stockage des données (base du téléphone) | `js/donnees.js` |
 | L'import, l'export et le rappel de sauvegarde | `js/sauvegarde.js` |
+| La liste des exercices et des groupes | `js/exercices.js` |
 
 ## Tester sur l'ordinateur
 
