@@ -3,7 +3,7 @@
    ========================================================= */
 
 .etiquette-action { display: flex; align-items: center; justify-content: space-between; }
-.etiquette-action .lien-modifier { min-height: 36px; text-transform: none; letter-spacing: 0; font-size: 14.5px; }
+.etiquette-action .lien-modifier { min-height: var(--toucher); text-transform: none; letter-spacing: 0; font-size: 14.5px; }
 
 .pastille-profil {
   width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
@@ -18,6 +18,6 @@
 .etiquettes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .etiquettes .marque-perso { margin-left: 0; }
 .actions-gestion { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
-.actions-gestion button { min-height: 36px; font-size: 14px; }
+.actions-gestion button { min-height: var(--toucher); font-size: 14px; }
 .champ-renommer { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--fond); }
 #ecran-exercices .champ-texte + .champ-texte, #ajoutNouveauGroupe { border-top: 1px solid var(--separateur); }

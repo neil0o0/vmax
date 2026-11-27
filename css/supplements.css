@@ -32,7 +32,7 @@
 /* ---------- Modifier la liste ---------- */
 .edition-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .edition-actions select {
-  min-height: 40px; max-width: 150px; padding: 0 8px; border: 0; border-radius: 10px;
+  min-height: var(--toucher); max-width: 150px; padding: 0 8px; border: 0; border-radius: 10px;
   background: var(--fond); color: var(--texte); font: inherit; font-size: 15px; font-weight: 600;
 }
 .edition-actions button[data-retirer] { width: var(--toucher); height: var(--toucher); border-radius: 10px; color: var(--accent-texte); display: flex; align-items: center; justify-content: center; }

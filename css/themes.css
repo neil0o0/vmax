@@ -24,7 +24,7 @@
   --teinte: rgba(255, 59, 48, 0.10);
   --succes: #1E9E57;
   --verre: rgba(255, 255, 255, 0.86);
-  --accent-bouton: var(--accent);
+  --accent-bouton: #E0221A;    /* rouge un peu plus foncé : texte blanc lisible (contraste 4,8) */
   color-scheme: light;
 }
 
@@ -104,7 +104,7 @@
   --teinte: rgba(252, 76, 2, 0.10);
   --succes: #1E9E57;
   --verre: rgba(255, 255, 255, 0.86);
-  --accent-bouton: var(--accent);
+  --accent-bouton: #D03E00;    /* orange plus foncé : texte blanc lisible (contraste 4,8) */
   color-scheme: light;
 }
 
@@ -136,7 +136,7 @@
   --teinte: rgba(250, 17, 79, 0.18);
   --succes: #92E82A;
   --verre: rgba(0, 0, 0, 0.84);
-  --accent-bouton: var(--accent);
+  --accent-bouton: #E30C45;    /* rose plus foncé : texte blanc lisible (contraste 4,9) */
   color-scheme: dark;
 }
 

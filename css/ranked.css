@@ -20,7 +20,7 @@
 /* ---------- Profil de force ---------- */
 .profil-force { margin-top: 12px; }
 .choix-sexe { display: flex; padding: 3px; border-radius: 12px; background: var(--fond); }
-.choix-sexe button { min-height: 40px; padding: 0 14px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: var(--texte-2); }
+.choix-sexe button { min-height: var(--toucher); padding: 0 14px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: var(--texte-2); }
 .choix-sexe button[aria-checked="true"] { background: var(--accent-bouton); color: var(--sur-accent); }
 
 /* ---------- Exercices ---------- */
@@ -33,7 +33,7 @@
 .badge-rang .rang-image { border-radius: 50%; }
 .badge-rang.hors { padding: 6px 10px; color: var(--texte-2); background: var(--fond); }
 .ligne-modele-perso { margin-top: 3px; font-size: 12.5px; color: var(--texte-2); }
-.lien-choisir { position: relative; display: inline-flex; align-items: center; min-height: 32px; color: var(--accent-texte); font-weight: 700; }
+.lien-choisir { position: relative; display: inline-flex; align-items: center; min-height: var(--toucher); color: var(--accent-texte); font-weight: 700; }
 .lien-choisir select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
 
 /* ---------- Fenêtre de montée de rang ---------- */

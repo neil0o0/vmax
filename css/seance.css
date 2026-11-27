@@ -39,7 +39,7 @@
 .selecteur { background: var(--carte); border-radius: var(--rayon); margin: 0 var(--marge); padding: 12px 0 14px; }
 .selecteur-valeur { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
 .selecteur-chiffre {
-  width: 4ch; min-width: 1.3ch; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--texte);
+  width: 4ch; min-width: var(--toucher); padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--texte);
   font: inherit; font-size: 46px; font-weight: 700; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums;
 }
 .selecteur-chiffre:focus { outline: none; background: var(--fond); }
