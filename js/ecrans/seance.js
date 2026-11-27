@@ -13,6 +13,8 @@ import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
 import { note, meilleure, decrireSerie, forceEstimee, conseilProgression } from '../calculs.js';
 import { noterSerie } from '../seances.js';
+import { contexteRangs, rangExercice } from '../rangs.js';
+import { montrerMontee } from './ranked.js';
 import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour, vibrer, formatPoids } from '../outils.js';
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -253,6 +255,9 @@ async function enregistrer() {
   }
   const ancienRecord = mode === 'cardio' ? null : meilleure(seriesDe(groupe, nom), mode);
   const record = !!ancienRecord && note(serie, mode) > note(ancienRecord, mode) + 1e-9;
+  // Rang de l'exercice avant la série (pour fêter une montée de rang)
+  const contexte = mode === 'cardio' ? null : await contexteRangs().catch(() => null);
+  const rangAvant = contexte ? rangExercice(groupe, nom, seriesDe(groupe, nom), contexte) : null;
 
   enregistrementEnCours = true;
   $('boutonEnregistrer').disabled = true;
@@ -279,6 +284,12 @@ async function enregistrer() {
   mettreAJourDirect();
   enregistrementEnCours = false;
   $('boutonEnregistrer').disabled = false;
+
+  // Montée de rang sur cet exercice (pas pour sa toute première série)
+  if (rangAvant) {
+    const rangApres = rangExercice(groupe, nom, toutes, contexte);
+    if (rangApres && rangApres.index > rangAvant.index) montrerMontee(nom, rangAvant, rangApres);
+  }
 }
 
 /* =========================================================

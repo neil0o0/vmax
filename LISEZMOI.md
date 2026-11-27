@@ -15,6 +15,9 @@ Les données de chaque personne restent sur son propre téléphone.
 | Le stockage des données (base du téléphone) | `js/donnees.js` |
 | L'import, l'export et le rappel de sauvegarde | `js/sauvegarde.js` |
 | La liste des exercices et des groupes | `js/exercices.js` |
+| Les standards de force (référence des rangs) | `js/standards.js` |
+| Les paliers et le calcul des rangs | `js/rangs.js` |
+| Les images des rangs | `images/rangs/` |
 
 ## Tester sur l'ordinateur
 

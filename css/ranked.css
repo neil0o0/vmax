@@ -1,0 +1,45 @@
+/* =========================================================
+   ÉCRAN RANKED (E6), fenêtre de montée de rang
+   Les images des rangs sont dans images/rangs/.
+   ========================================================= */
+
+.rang-image { display: block; border-radius: 22%; object-fit: cover; flex-shrink: 0; }
+.rang-image.grande { box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.55); }
+.rang-vide { display: block; border-radius: 22%; background: var(--fond); box-shadow: inset 0 0 0 2px var(--separateur); flex-shrink: 0; }
+
+/* ---------- Rang global ---------- */
+.rang-global {
+  margin: 8px var(--marge) 0; padding: 20px 16px 18px; border-radius: 20px; background: var(--carte);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.rang-global-nom { margin-top: 10px; font-size: 26px; font-weight: 800; text-transform: uppercase; }
+.rang-global-detail { font-size: 13.5px; color: var(--texte-2); }
+.rang-barre { width: 100%; height: 8px; margin-top: 10px; border-radius: 4px; background: var(--fond); overflow: hidden; }
+.rang-barre i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width var(--duree) var(--courbe); }
+
+/* ---------- Profil de force ---------- */
+.profil-force { margin-top: 12px; }
+.choix-sexe { display: flex; padding: 3px; border-radius: 12px; background: var(--fond); }
+.choix-sexe button { min-height: 40px; padding: 0 14px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: var(--texte-2); }
+.choix-sexe button[aria-checked="true"] { background: var(--accent-bouton); color: var(--sur-accent); }
+
+/* ---------- Exercices ---------- */
+.ligne-rang { align-items: center; }
+.manque { margin-top: 3px; font-size: 12.5px; font-weight: 700; color: var(--accent-texte); }
+.badge-rang {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 3px 10px 3px 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--couleur-rang) 18%, var(--fond)); font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.badge-rang .rang-image { border-radius: 50%; }
+.badge-rang.hors { padding: 6px 10px; color: var(--texte-2); background: var(--fond); }
+.ligne-modele-perso { margin-top: 3px; font-size: 12.5px; color: var(--texte-2); }
+.lien-choisir { position: relative; display: inline-flex; align-items: center; min-height: 32px; color: var(--accent-texte); font-weight: 700; }
+.lien-choisir select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+
+/* ---------- Fenêtre de montée de rang ---------- */
+.fenetre-montee { text-align: center; padding-top: 26px; }
+.fenetre-montee #monteeImage { display: flex; justify-content: center; }
+.fenetre-montee[open] #monteeImage .rang-image { animation: montee 280ms var(--courbe); }
+.montee-sur { margin: 14px 0 0; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-texte); }
+.fenetre-montee .fenetre-titre { font-size: 28px; }
+@keyframes montee { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }

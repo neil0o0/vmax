@@ -15,6 +15,7 @@
 import { lireReglage, ecrireReglage, lireTout, ecrire, supprimer, lire } from './donnees.js';
 import { trouverExercice } from './exercices.js';
 import { note, meilleure, totalSouleve } from './calculs.js';
+import { contexteRangs, rangExercice } from './rangs.js';
 
 const INACTIVITE_MAX = 6 * 3600 * 1000;
 
@@ -89,6 +90,16 @@ export async function terminerSeance(profil) {
     if (ancien && note(dansSeance, mode) > note(ancien, mode) + 1e-9) records.push({ groupe, nom, mode, serie: dansSeance, ancien });
   });
 
+  // Montées de rang pendant la séance : rang avant la séance → rang après
+  const contexte = await contexteRangs();
+  const montees = [];
+  exercices.forEach(({ groupe, nom }) => {
+    const avantExo = avant.filter((s) => s.groupe === groupe && s.exercice === nom);
+    const rangAvant = rangExercice(groupe, nom, avantExo, contexte);
+    const rangApres = rangExercice(groupe, nom, toutes.filter((s) => s.groupe === groupe && s.exercice === nom), contexte);
+    if (rangApres && (!rangAvant || rangApres.index > rangAvant.index)) montees.push({ nom, avant: rangAvant, apres: rangApres });
+  });
+
   // Une séance type faite : on note la date
   if (seance.typeId) {
     const type = await lire('seancesTypes', seance.typeId);
@@ -103,6 +114,7 @@ export async function terminerSeance(profil) {
     nombreSeries: faites.length,
     total: totalSouleve(faites),
     records,
+    montees,
     exercices,
   };
 }

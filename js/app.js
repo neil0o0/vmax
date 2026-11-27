@@ -16,6 +16,7 @@ import { brancherMinuteur, afficherMinuteur, afficherReglagesMinuteur, changemen
 import { brancherTypes, afficherAccueilTypes, afficherSeanceType, titreSeanceType, afficherModele, titreModele } from './ecrans/types.js';
 import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
+import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -44,7 +45,7 @@ const ECRANS = {
   modele:        { titre: titreModele, onglet: 'seance', petit: true, retour: RETOUR_SEANCE, afficher: () => afficherModele() },
   resume:        { titre: 'Séance terminée', onglet: 'seance', afficher: () => afficherResume() },
   progres:       { titre: 'Progrès', afficher: () => afficherProgres() },
-  ranked:      { titre: 'Ranked' },
+  ranked:        { titre: 'Ranked', afficher: () => afficherRanked() },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
   supplements: { titre: 'Suppléments' },
   reglages:    { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
@@ -290,6 +291,7 @@ brancherMinuteur({ allerA }).catch(() => {});
 brancherTypes({ allerA });
 brancherResume({ allerA });
 brancherProgres();
+brancherRanked();
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

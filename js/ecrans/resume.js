@@ -9,6 +9,8 @@ import { lireReglage } from '../donnees.js';
 import { decrireSerie, forceEstimee, formatDuree } from '../calculs.js';
 import { afficherMessage, echapper, pluriel } from '../outils.js';
 import { enregistrerSeanceType } from '../seances.js';
+import { nomRang } from '../rangs.js';
+import { imageRang } from './ranked.js';
 
 const $ = (id) => document.getElementById(id);
 const CLE = 'vmax_resume'; // gardé le temps de la visite, pour survivre à un rechargement
@@ -34,6 +36,13 @@ export async function afficherResume() {
   $('resumeSeries').textContent = String(r.nombreSeries);
   $('resumeTotal').textContent = `${Math.round(r.total).toLocaleString('fr-FR')} kg`;
   $('resumeRecords').textContent = String(r.records.length);
+
+  // Montées de rang
+  const montees = r.montees || [];
+  $('resumeBlocRangs').hidden = !montees.length;
+  $('resumeRangs').innerHTML = montees.map((m) => `<div class="ligne">
+      <span class="ligne-gauche">${imageRang(m.apres, 40)}<span class="ligne-texte"><span class="ligne-titre">${m.avant && m.avant.niveau ? `${nomRang(m.avant)} → ` : ''}${nomRang(m.apres)}</span><span class="ligne-sous-titre">${echapper(m.nom)}</span></span></span>
+    </div>`).join('');
 
   // Records battus
   $('resumeBlocRecords').hidden = !r.records.length;
