@@ -2,10 +2,15 @@
    VMAX : démarrage de l'app
    - navigation entre les écrans (barre d'onglets + adresse #ecran)
    - thèmes (choix + thème automatique en mode sombre)
+   - réglages de la sauvegarde et de ce qui est rangé sur le téléphone
    - installation hors connexion (service worker)
    ========================================================= */
 
-export const VERSION = '0.1.0';
+import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donneesProtegees } from './donnees.js';
+import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
+import { afficherMessage, dateLisible } from './outils.js';
+
+export const VERSION = '0.2.0';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -31,23 +36,40 @@ const ECRANS = {
 };
 const ECRAN_PAR_DEFAUT = 'seance';
 
-/* ---------- Préférences ----------
-   Gardées pour l'instant dans le petit stockage du navigateur.
-   À l'étape 2, elles rejoindront la base de données du téléphone. */
-const CLE_PREFERENCES = 'vmax_preferences';
+/* ---------- Préférences (thème) ----------
+   Rangées dans la base du téléphone, avec les autres réglages.
+   Une copie est gardée dans le petit stockage du navigateur : c'est la seule
+   que index.html peut lire instantanément, avant l'affichage. */
+const CLE_COPIE = 'vmax_preferences';
+const PREFERENCES_DE_DEPART = { theme: 'rouge', themeAuto: true };
 
-function lirePreferences() {
+function lireCopie() {
   try {
-    return Object.assign({ theme: 'rouge', themeAuto: true }, JSON.parse(localStorage.getItem(CLE_PREFERENCES) || '{}'));
+    return Object.assign({}, PREFERENCES_DE_DEPART, JSON.parse(localStorage.getItem(CLE_COPIE) || '{}'));
   } catch (e) {
-    return { theme: 'rouge', themeAuto: true };
+    return { ...PREFERENCES_DE_DEPART };
   }
 }
-function enregistrerPreferences(prefs) {
-  try { localStorage.setItem(CLE_PREFERENCES, JSON.stringify(prefs)); } catch (e) { /* stockage indisponible : on continue sans */ }
+function ecrireCopie() {
+  try { localStorage.setItem(CLE_COPIE, JSON.stringify(preferences)); } catch (e) { /* stockage indisponible : on continue sans */ }
 }
 
-let preferences = lirePreferences();
+let preferences = lireCopie();
+
+// Lit les préférences dans la base. La première fois, y range celles de la copie.
+async function chargerPreferences() {
+  const ligne = await lire('reglages', 'preferences');
+  if (ligne) preferences = Object.assign({}, PREFERENCES_DE_DEPART, ligne.valeur);
+  else await ecrireReglage('preferences', preferences);
+  ecrireCopie();
+  appliquerTheme();
+}
+
+function enregistrerPreferences() {
+  ecrireCopie();
+  ecrireReglage('preferences', preferences).catch(() => afficherMessage("Le réglage n'a pas pu être enregistré"));
+}
+
 const modeSombre = window.matchMedia('(prefers-color-scheme: dark)');
 
 /* ---------- Thème ---------- */
@@ -79,7 +101,7 @@ document.getElementById('pastilles').addEventListener('click', (e) => {
   const bouton = e.target.closest('[data-theme-id]');
   if (!bouton) return;
   preferences.theme = bouton.dataset.themeId;
-  enregistrerPreferences(preferences);
+  enregistrerPreferences();
   appliquerTheme();
   const nom = THEMES.find(t => t.id === preferences.theme).nom;
   if (preferences.themeAuto && modeSombre.matches) {
@@ -91,11 +113,48 @@ document.getElementById('pastilles').addEventListener('click', (e) => {
 
 document.getElementById('themeAuto').addEventListener('change', (e) => {
   preferences.themeAuto = e.target.checked;
-  enregistrerPreferences(preferences);
+  enregistrerPreferences();
   appliquerTheme();
 });
 
 modeSombre.addEventListener('change', appliquerTheme);
+
+/* ---------- Profil actif (bouton rond en haut) ---------- */
+async function afficherProfilActif() {
+  const [profils, actif] = await Promise.all([lireReglage('profils'), lireReglage('profilActif')]);
+  const profil = profils.find(p => p.id === actif) || profils[0];
+  const bouton = document.getElementById('boutonProfil');
+  bouton.textContent = (profil.nom.trim()[0] || '?').toUpperCase();
+  bouton.setAttribute('aria-label', `Profil actif : ${profil.nom}`);
+}
+
+/* ---------- Réglages : sauvegarde et données du téléphone ---------- */
+async function afficherReglagesDonnees() {
+  const [reglages, nombreSeries, protegees] = await Promise.all([lireTousLesReglages(), compter('series'), donneesProtegees()]);
+
+  document.getElementById('rappelActif').checked = reglages.sauvegarde.rappel;
+  document.getElementById('derniereSauvegarde').textContent = reglages.sauvegarde.derniere
+    ? `Dernière sauvegarde : ${dateLisible(reglages.sauvegarde.derniere)}.`
+    : "Aucune sauvegarde pour l'instant.";
+
+  document.getElementById('nombreSeries').textContent = nombreSeries.toLocaleString('fr-FR');
+  document.getElementById('listeProfils').textContent = reglages.profils.map(p => p.nom).join(', ');
+  document.getElementById('protectionValeur').textContent = protegees ? 'Activée' : 'Pas encore';
+  document.getElementById('protectionTexte').textContent = protegees
+    ? "Le téléphone n'effacera pas tes données tout seul."
+    : "Le téléphone pourrait effacer tes données s'il manque de place. Exporte une sauvegarde de temps en temps.";
+
+  // Prépare le fichier de sauvegarde, pour que le bouton Exporter réagisse tout de suite
+  preparerFichier().catch(() => { /* il sera préparé au moment du toucher */ });
+}
+
+document.getElementById('rappelActif').addEventListener('change', async (e) => {
+  const sauvegarde = await lireReglage('sauvegarde');
+  sauvegarde.rappel = e.target.checked;
+  sauvegarde.repousseeJusqua = null;
+  await ecrireReglage('sauvegarde', sauvegarde);
+  afficherMessage(e.target.checked ? 'Rappel activé' : 'Rappel désactivé');
+});
 
 /* ---------- Navigation ---------- */
 function ecranDepuisAdresse() {
@@ -115,6 +174,13 @@ function afficherEcran(nom) {
   document.getElementById('titre').textContent = ECRANS[nom];
   document.title = nom === ECRAN_PAR_DEFAUT ? 'VMAX' : `${ECRANS[nom]} · VMAX`;
   window.scrollTo(0, 0);
+  rafraichirEcran(nom);
+}
+
+// Met à jour ce qui dépend des données sur l'écran affiché
+function rafraichirEcran(nom) {
+  const travail = nom === 'reglages' ? afficherReglagesDonnees() : nom === 'seance' ? afficherRappel() : null;
+  if (travail) travail.catch(() => { /* base indisponible : déjà signalé au démarrage */ });
 }
 
 function allerA(nom) {
@@ -130,6 +196,13 @@ document.getElementById('boutonReglages').addEventListener('click', () => allerA
 document.getElementById('boutonProfil').addEventListener('click', () => allerA('reglages'));
 window.addEventListener('hashchange', () => afficherEcran(ecranDepuisAdresse()));
 
+/* ---------- Les données ont changé (import, export…) ---------- */
+document.addEventListener('vmax:donnees', () => {
+  chargerPreferences().catch(() => {});
+  afficherProfilActif().catch(() => {});
+  rafraichirEcran(ecranDepuisAdresse());
+});
+
 /* ---------- Barre du haut : trait quand on fait défiler ---------- */
 const barreHaut = document.getElementById('barreHaut');
 window.addEventListener('scroll', () => {
@@ -139,16 +212,6 @@ window.addEventListener('scroll', () => {
 /* ---------- Date du jour ---------- */
 const aujourdhui = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 document.getElementById('date').textContent = aujourdhui.charAt(0).toUpperCase() + aujourdhui.slice(1);
-
-/* ---------- Message en bas de l'écran ---------- */
-let minuterieMessage;
-export function afficherMessage(texte) {
-  const el = document.getElementById('message');
-  el.textContent = texte;
-  el.classList.add('visible');
-  clearTimeout(minuterieMessage);
-  minuterieMessage = setTimeout(() => el.classList.remove('visible'), 2600);
-}
 
 /* ---------- Hors connexion ---------- */
 if ('serviceWorker' in navigator) {
@@ -160,4 +223,9 @@ if ('serviceWorker' in navigator) {
 /* ---------- Démarrage ---------- */
 document.getElementById('version').textContent = VERSION;
 appliquerTheme();
+brancherSauvegarde();
 afficherEcran(ecranDepuisAdresse());
+
+Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {
+  afficherMessage("Le stockage du téléphone n'est pas disponible : tes séries ne pourront pas être enregistrées.", 6000);
+});

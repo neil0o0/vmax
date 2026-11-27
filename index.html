@@ -24,7 +24,9 @@
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/base.css">
 
-  <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur -->
+  <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
+       Les préférences sont rangées dans la base du téléphone ; une copie est gardée
+       dans le petit stockage du navigateur, le seul lisible instantanément. -->
   <script>
     (function () {
       try {
@@ -54,6 +56,19 @@
   <main>
     <!-- Chaque écran sera construit à son étape. En attendant, il affiche ce qui arrive. -->
     <section class="ecran actif" id="ecran-seance" aria-labelledby="titre">
+      <!-- Rappel de sauvegarde : affiché toutes les 2 semaines (voir js/sauvegarde.js) -->
+      <div class="carte rappel" id="rappelSauvegarde" hidden>
+        <div class="rappel-entete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
+          <span class="ligne-titre">Pense à ta sauvegarde</span>
+        </div>
+        <p class="rappel-texte" id="rappelTexte"></p>
+        <div class="rappel-boutons">
+          <button class="bouton" type="button" id="rappelExporter">Exporter</button>
+          <button class="bouton bouton-secondaire" type="button" id="rappelPlusTard">Plus tard</button>
+        </div>
+      </div>
+
       <div class="vide">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
         <span class="vide-titre">Bientôt ici</span>
@@ -105,7 +120,34 @@
           <span class="interrupteur"><input type="checkbox" id="themeAuto"><span></span></span>
         </label>
       </div>
-      <p class="note">Les autres réglages (profils, minuteur, exercices, sauvegarde) arrivent à l'étape 10.</p>
+      <p class="note">Les autres réglages (profils, poids du corps, minuteur, exercices) arrivent à l'étape 10.</p>
+
+      <div class="etiquette">Sauvegarde</div>
+      <div class="carte">
+        <button class="ligne ligne-lien" type="button" id="boutonExporter">Exporter mes données</button>
+        <button class="ligne ligne-lien" type="button" id="boutonImporter">Importer une sauvegarde</button>
+        <label class="ligne">
+          <span class="ligne-titre">Rappel toutes les 2 semaines</span>
+          <span class="interrupteur"><input type="checkbox" id="rappelActif"><span></span></span>
+        </label>
+      </div>
+      <p class="note" id="derniereSauvegarde"></p>
+      <!-- Sélecteur de fichier, ouvert par le bouton « Importer une sauvegarde » -->
+      <input type="file" id="choixFichier" class="masque-visuel" tabindex="-1" aria-hidden="true">
+
+      <div class="etiquette">Sur ce téléphone</div>
+      <div class="carte">
+        <div class="ligne"><span class="ligne-titre">Séries</span><span class="ligne-valeur nombre" id="nombreSeries">0</span></div>
+        <div class="ligne"><span class="ligne-titre">Profils</span><span class="ligne-valeur" id="listeProfils">Moi</span></div>
+        <div class="ligne">
+          <span class="ligne-texte">
+            <span class="ligne-titre">Protection</span>
+            <span class="ligne-sous-titre" id="protectionTexte"></span>
+          </span>
+          <span class="ligne-valeur" id="protectionValeur"></span>
+        </div>
+      </div>
+      <p class="note">Tes données restent sur ce téléphone. Rien n'est envoyé sur Internet.</p>
 
       <div class="etiquette">À propos</div>
       <div class="carte">
@@ -126,6 +168,18 @@
     <button class="onglet" type="button" data-ecran="supplements">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.9 9l4.3 6"/></svg>Suppl.</button>
   </nav>
+
+  <!-- Fenêtre d'aperçu avant l'import d'une sauvegarde (remplie par js/sauvegarde.js) -->
+  <dialog class="fenetre" id="fenetreImport" aria-labelledby="importTitre">
+    <h2 class="fenetre-titre" id="importTitre">Importer cette sauvegarde ?</h2>
+    <p class="fenetre-texte" id="importSource"></p>
+    <div class="carte" id="importContenu"></div>
+    <p class="note" id="importNote"></p>
+    <div class="fenetre-boutons">
+      <button class="bouton bouton-secondaire" type="button" id="importAnnuler">Annuler</button>
+      <button class="bouton" type="button" id="importValider">Importer</button>
+    </div>
+  </dialog>
 
   <div class="message" id="message" role="status" aria-live="polite"></div>
 

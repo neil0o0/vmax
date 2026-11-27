@@ -29,6 +29,7 @@ body {
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
 .nombre { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
 .masque-visuel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Barre du haut (verre dépoli) ---------- */
@@ -81,7 +82,46 @@ main {
 .ligne-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ligne-titre { font-size: 16px; font-weight: 600; }
 .ligne-sous-titre { font-size: 13.5px; color: var(--texte-2); }
+.ligne-valeur { font-size: 16px; color: var(--texte-2); text-align: right; flex-shrink: 0; max-width: 60%; }
+.ligne-lien { font-size: 16px; font-weight: 600; color: var(--accent-texte); transition: background-color var(--duree) var(--courbe); }
+.ligne-lien:active { background: var(--teinte); }
 .note { font-size: 13.5px; color: var(--texte-2); margin: 8px 18px 0; line-height: 1.4; }
+.note:empty { display: none; }
+
+/* ---------- Boutons ---------- */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--toucher); padding: 0 18px; border-radius: 14px;
+  background: var(--accent-bouton); color: var(--sur-accent);
+  font-size: 16px; font-weight: 700;
+  transition: transform var(--duree) var(--courbe), opacity var(--duree) var(--courbe);
+}
+.bouton:active { transform: scale(0.97); }
+.bouton:disabled { opacity: 0.45; cursor: default; transform: none; }
+.bouton-secondaire { background: var(--carte); color: var(--texte); }
+.carte .bouton-secondaire { background: var(--fond); }
+
+/* ---------- Carte de rappel (sauvegarde) ---------- */
+.rappel { margin-top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.rappel-entete { display: flex; align-items: center; gap: 10px; }
+.rappel-entete svg { width: 22px; height: 22px; color: var(--accent-texte); flex-shrink: 0; }
+.rappel-texte { margin: 0; font-size: 15px; color: var(--texte-2); }
+.rappel-boutons { display: flex; gap: 10px; }
+.rappel-boutons .bouton { flex: 1; }
+
+/* ---------- Fenêtre par-dessus l'écran (aperçu d'import…) ---------- */
+.fenetre {
+  width: min(92vw, 420px); max-height: 86vh; padding: 22px 0 16px;
+  border: 0; border-radius: 22px; background: var(--fond); color: var(--texte);
+  box-shadow: 0 0 0 1px var(--separateur), 0 20px 60px rgba(0, 0, 0, 0.35); /* le trait détache la fenêtre en thème sombre */
+}
+.fenetre[open] { animation: ouverture-fenetre var(--duree) var(--courbe); }
+.fenetre::backdrop { background: rgba(0, 0, 0, 0.45); }
+@keyframes ouverture-fenetre { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.fenetre-titre { margin: 0 20px 4px; font-size: 20px; font-weight: 800; text-transform: uppercase; line-height: 1.15; }
+.fenetre-texte { margin: 0 20px 14px; font-size: 15px; color: var(--texte-2); }
+.fenetre-boutons { display: flex; gap: 10px; padding: 16px var(--marge) 0; }
+.fenetre-boutons .bouton { flex: 1; }
 
 /* ---------- État vide (écrans pas encore construits) ---------- */
 .vide {

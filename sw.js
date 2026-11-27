@@ -8,7 +8,7 @@
    téléphones garderont l'ancienne version.
    ========================================================= */
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const CACHE = 'vmax-' + VERSION;
 const CACHE_POLICES = 'vmax-polices';
 
@@ -19,13 +19,19 @@ const FICHIERS = [
   './css/themes.css',
   './css/base.css',
   './js/app.js',
+  './js/outils.js',
+  './js/donnees.js',
+  './js/sauvegarde.js',
   './icones/icone-192.png',
   './icones/icone-512.png',
   './icones/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  // cache: 'reload' : on va chercher les fichiers sur le serveur, jamais une copie
+  // gardée par le navigateur, sinon la nouvelle version pourrait garder d'anciens fichiers
+  const requetes = FICHIERS.map((f) => new Request(f, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requetes)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
