@@ -13,6 +13,8 @@ import { VERSION } from './version.js';
 import { EXERCICES, mettreAJourCatalogue } from './exercices.js';
 import { brancherSeance, afficherChoix, afficherSaisie, titreSaisie, retourSaisie } from './ecrans/seance.js';
 import { brancherMinuteur, afficherMinuteur, afficherReglagesMinuteur, changementEcran } from './ecrans/minuteur.js';
+import { brancherTypes, afficherAccueilTypes, afficherSeanceType, titreSeanceType, afficherModele, titreModele } from './ecrans/types.js';
+import { brancherResume, afficherResume } from './ecrans/resume.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -30,11 +32,16 @@ export const THEMES = [
 /* ---------- Les écrans ----------
    titre    le grand titre en haut (texte, ou fonction qui le donne)
    onglet   l'onglet allumé en bas (par défaut : l'écran lui-même)
-   retour   pour un sous-écran : le texte du bouton retour, et l'écran où il ramène
+   retour   pour un sous-écran : fonction qui donne { texte du bouton retour, écran où il ramène }
+   petit    grand titre en plus petit (pour un nom d'exercice ou de séance)
    afficher ce qu'il faut recharger quand l'écran s'affiche */
+const RETOUR_SEANCE = () => ({ texte: 'Séance', ecran: 'seance' });
 const ECRANS = {
-  seance:      { titre: 'Séance', afficher: () => Promise.all([afficherRappel(), afficherChoix()]) },
-  saisie:      { titre: titreSaisie, onglet: 'seance', retour: { texte: retourSaisie, ecran: 'seance' }, afficher: () => afficherSaisie() },
+  seance:        { titre: 'Séance', afficher: () => Promise.all([afficherRappel(), afficherAccueilTypes(), afficherChoix()]) },
+  saisie:        { titre: titreSaisie, onglet: 'seance', petit: true, retour: retourSaisie, afficher: () => afficherSaisie() },
+  'seance-type': { titre: titreSeanceType, onglet: 'seance', petit: true, retour: RETOUR_SEANCE, afficher: () => afficherSeanceType() },
+  modele:        { titre: titreModele, onglet: 'seance', petit: true, retour: RETOUR_SEANCE, afficher: () => afficherModele() },
+  resume:        { titre: 'Séance terminée', onglet: 'seance', afficher: () => afficherResume() },
   progres:     { titre: 'Progrès' },
   ranked:      { titre: 'Ranked' },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
@@ -192,13 +199,13 @@ function afficherEcran(nom) {
   const titre = typeof ecran.titre === 'function' ? ecran.titre() : ecran.titre;
   const elTitre = document.getElementById('titre');
   elTitre.textContent = titre;
-  elTitre.classList.toggle('petit', !!ecran.retour);
+  elTitre.classList.toggle('petit', !!ecran.petit);
   document.title = nom === ECRAN_PAR_DEFAUT ? 'VMAX' : `${titre} · VMAX`;
 
   // Bouton retour à la place de la date
   document.getElementById('date').hidden = !!ecran.retour;
   document.getElementById('boutonRetour').hidden = !ecran.retour;
-  if (ecran.retour) document.getElementById('retourTexte').textContent = ecran.retour.texte();
+  if (ecran.retour) document.getElementById('retourTexte').textContent = ecran.retour().texte;
 
   window.scrollTo(0, 0);
   changementEcran(nom);
@@ -221,8 +228,9 @@ function allerA(nom) {
 document.getElementById('boutonRetour').addEventListener('click', () => {
   const ecran = ECRANS[ecranAffiche];
   if (!ecran || !ecran.retour) return;
-  if (precedent === ecran.retour.ecran) history.back();
-  else allerA(ecran.retour.ecran);
+  const cible = ecran.retour().ecran;
+  if (precedent === cible) history.back();
+  else allerA(cible);
 });
 
 document.querySelector('.onglets').addEventListener('click', (e) => {
@@ -278,6 +286,8 @@ appliquerTheme();
 brancherSauvegarde();
 brancherSeance({ allerA });
 brancherMinuteur({ allerA }).catch(() => {});
+brancherTypes({ allerA });
+brancherResume({ allerA });
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

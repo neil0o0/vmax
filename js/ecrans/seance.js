@@ -11,8 +11,9 @@
 import { lireTout, ecrire, supprimer, lireReglage, protegerDonnees } from '../donnees.js';
 import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
-import { note, meilleure, decrireSerie, forceEstimee } from '../calculs.js';
-import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour, vibrer } from '../outils.js';
+import { note, meilleure, decrireSerie, forceEstimee, conseilProgression } from '../calculs.js';
+import { noterSerie } from '../seances.js';
+import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour, vibrer, formatPoids } from '../outils.js';
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
@@ -94,9 +95,11 @@ function afficherExercicesDuGroupe(g) {
   }).join('');
 }
 
-function ouvrirExercice(groupe, nom, depuis) {
-  const infos = trouverExercice(groupe, nom, reglages.exercicesPerso) || { groupe, nom, mode: 'charge' };
-  exercice = { groupe, nom, mode: infos.mode || 'charge', detail: infos.detail || '', depuis };
+// Ouvre la saisie d'un exercice. depuis : le texte du bouton retour ; retour : l'écran où il ramène
+export async function ouvrirExercice(groupe, nom, depuis, retour = 'seance') {
+  const perso = await lireReglage('exercicesPerso');
+  const infos = trouverExercice(groupe, nom, perso) || { groupe, nom, mode: 'charge' };
+  exercice = { groupe, nom, mode: infos.mode || 'charge', detail: infos.detail || '', depuis, retour };
   exercicePrepare = null;
   garderExercice();
   allerA('saisie');
@@ -108,7 +111,9 @@ function ouvrirExercice(groupe, nom, depuis) {
 
 // Pour la barre du haut (voir js/app.js)
 export function titreSaisie() { return exercice ? exercice.nom : 'Séance'; }
-export function retourSaisie() { return exercice ? exercice.depuis : 'Séance'; }
+export function retourSaisie() {
+  return exercice ? { texte: exercice.depuis, ecran: exercice.retour || 'seance' } : { texte: 'Séance', ecran: 'seance' };
+}
 
 function creerSelecteurs() {
   if (selecteurs) return;
@@ -181,6 +186,14 @@ function afficherDerniereFois(toutes, mode) {
   const record = mode === 'cardio' ? null : meilleure(toutes, mode);
   $('blocRecord').hidden = !record;
   if (record) $('recordValeur').textContent = decrireSerie(record, mode);
+
+  // Conseil : 12 reps atteintes la dernière fois → essaie 2,5 kg de plus
+  const conseil = conseilProgression(avant, mode);
+  $('conseil').hidden = conseil == null;
+  if (conseil != null) {
+    $('conseil').dataset.poids = String(conseil);
+    $('conseilTexte').textContent = `Essaie ${formatPoids(conseil)} kg`;
+  }
 }
 
 function afficherSeriesDuJour(toutes, mode) {
@@ -254,6 +267,7 @@ async function enregistrer() {
   const premiere = mesSeries.length === 0;
   mesSeries.unshift(serie);
   if (premiere) protegerDonnees();
+  await noterSerie(serie).catch(() => { /* la série est enregistrée, seule la séance en cours n'est pas suivie */ });
   vibrer(record ? [30, 60, 30, 60, 140] : 12);
   afficherMessage(record ? `Nouveau record : ${decrireSerie(serie, mode)}` : `Série enregistrée : ${decrireSerie(serie, mode)}`, record ? 3200 : 2200);
   // Pour le minuteur de repos (étape 5) et le résumé de séance (étape 6)
@@ -287,6 +301,11 @@ export function brancherSeance(navigation) {
   });
 
   $('boutonEnregistrer').addEventListener('click', enregistrer);
+
+  // Toucher le conseil met le poids proposé sur la règle
+  $('conseil').addEventListener('click', () => {
+    if (selecteurs) selecteurs.poids.definir(Number($('conseil').dataset.poids), true);
+  });
 
   // Supprimer une série du jour : un premier toucher demande confirmation
   $('seriesDuJour').addEventListener('click', async (e) => {

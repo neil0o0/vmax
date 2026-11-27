@@ -189,13 +189,16 @@ export async function mettreAJourCatalogue() {
   const version = await lireReglage('versionCatalogue');
   if (version >= VERSION_CATALOGUE) return 0;
 
-  const [series, perso, masques] = await Promise.all([
-    lireTout('series'), lireReglage('exercicesPerso'), lireReglage('exercicesMasques'),
+  const [series, perso, masques, types] = await Promise.all([
+    lireTout('series'), lireReglage('exercicesPerso'), lireReglage('exercicesMasques'), lireTout('seancesTypes'),
   ]);
   const renommees = series.map(serieAJour).filter((s, i) => s !== series[i]);
+  // Les séances types suivent aussi les nouveaux noms
+  const typesAJour = types.map((t) => ({ ...t, exercices: t.exercices.map((e) => ({ ...e, ...renommer(e.groupe, e.nom) })) }));
 
   await ecrireEnUneFois({
     series: renommees,
+    seancesTypes: typesAJour,
     reglages: [
       { cle: 'exercicesPerso', valeur: persoAJour(perso) },
       { cle: 'exercicesMasques', valeur: masquesAJour(masques) },

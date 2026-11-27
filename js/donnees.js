@@ -32,6 +32,7 @@ export const REGLAGES_PAR_DEFAUT = {
   difficulteRang: 'standard',                          // 'souple', 'standard' ou 'strict'
   sauvegarde: { derniere: null, rappel: true, repousseeJusqua: null },
   versionCatalogue: 0,                                 // version de la liste d'exercices déjà appliquée (voir js/exercices.js)
+  seanceEnCours: null,                                 // la séance en cours (voir js/seances.js)
 };
 
 /* ---------- Ouverture de la base ---------- */

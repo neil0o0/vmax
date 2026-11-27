@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/seance.css">
   <link rel="stylesheet" href="css/minuteur.css">
+  <link rel="stylesheet" href="css/types.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -75,6 +76,17 @@
         </div>
       </div>
 
+      <!-- Séance en cours et séances types (voir js/ecrans/types.js) -->
+      <div class="carte seance-active" id="seanceActive" hidden>
+        <span class="ligne-texte">
+          <span class="ligne-titre" id="seanceActiveTitre"></span>
+          <span class="ligne-sous-titre nombre" id="seanceActiveDetail"></span>
+        </span>
+        <button class="bouton" type="button" id="seanceActiveBouton">Reprendre</button>
+      </div>
+      <div class="etiquette">Tes séances types</div>
+      <div class="types" id="listeTypes"></div>
+
       <!-- E1 : choisir un exercice (voir js/ecrans/seance.js) -->
       <div class="etiquette" id="etiquetteGroupes">Groupe musculaire</div>
       <div class="groupes" id="listeGroupes" role="group" aria-labelledby="etiquetteGroupes"></div>
@@ -89,6 +101,10 @@
           <span class="ligne-texte"><span class="ligne-sous-titre" id="derniereQuand">La dernière fois</span><span class="ligne-titre nombre" id="derniereValeur"></span></span>
           <span class="ligne-texte a-droite" id="blocRecord"><span class="ligne-sous-titre">Record</span><span class="ligne-titre nombre" id="recordValeur"></span></span>
         </div>
+        <button class="conseil" type="button" id="conseil" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span id="conseilTexte"></span>
+        </button>
       </div>
 
       <div id="saisieForce">
@@ -120,6 +136,55 @@
         <div class="etiquette">Aujourd'hui</div>
         <div class="carte" id="seriesDuJour"></div>
       </div>
+    </section>
+
+    <!-- E3 : séance type en cours (voir js/ecrans/types.js) -->
+    <section class="ecran" id="ecran-seance-type" aria-labelledby="titre">
+      <p class="sous-titre-ecran nombre" id="typeAvancement"></p>
+      <div class="barre-progres" aria-hidden="true"><i id="typeBarre"></i></div>
+      <div class="etiquette">Exercices</div>
+      <div class="carte" id="typeExercices"></div>
+      <div id="typeBlocEnPlus" hidden>
+        <div class="etiquette">En plus</div>
+        <div class="carte" id="typeEnPlus"></div>
+      </div>
+      <button class="bouton bouton-principal" type="button" id="typeTerminer">Terminer la séance</button>
+    </section>
+
+    <!-- Créer ou modifier une séance type (voir js/ecrans/types.js) -->
+    <section class="ecran" id="ecran-modele" aria-labelledby="titre">
+      <div class="etiquette"><label for="modeleNom">Nom</label></div>
+      <div class="carte"><input class="champ-texte" id="modeleNom" type="text" maxlength="40" placeholder="Par exemple Pecs-Triceps" autocomplete="off"></div>
+      <div class="etiquette">Exercices de la séance <span id="modeleCompte"></span></div>
+      <div class="carte" id="modeleListe" hidden></div>
+      <p class="note" id="modeleVide">Choisis les exercices plus bas, dans l'ordre où tu les fais.</p>
+      <button class="bouton bouton-principal" type="button" id="modeleEnregistrer" disabled>Enregistrer</button>
+      <div class="etiquette">Ajouter des exercices</div>
+      <div class="groupes" id="modeleGroupes"></div>
+      <div class="carte liste-choix" id="modeleChoix"></div>
+      <button class="bouton-texte" type="button" id="modeleSupprimer" hidden>Supprimer cette séance type</button>
+    </section>
+
+    <!-- E4 : résumé de fin de séance (voir js/ecrans/resume.js) -->
+    <section class="ecran" id="ecran-resume" aria-labelledby="titre">
+      <p class="sous-titre-ecran" id="resumeQuand"></p>
+      <div class="tuiles">
+        <div class="tuile"><b class="nombre" id="resumeDuree"></b><span>Durée</span></div>
+        <div class="tuile"><b class="nombre" id="resumeSeries"></b><span>Séries</span></div>
+        <div class="tuile"><b class="nombre" id="resumeTotal"></b><span>Total soulevé</span></div>
+        <div class="tuile"><b class="nombre" id="resumeRecords"></b><span>Records battus</span></div>
+      </div>
+      <div id="resumeBlocRecords" hidden>
+        <div class="etiquette">Records battus</div>
+        <div class="carte" id="resumeListeRecords"></div>
+      </div>
+      <div id="resumeBlocModele" hidden>
+        <div class="etiquette"><label for="resumeNomModele">Garder comme séance type</label></div>
+        <div class="carte"><input class="champ-texte" id="resumeNomModele" type="text" maxlength="40" placeholder="Nom, par exemple Pecs-Triceps" autocomplete="off"></div>
+        <p class="note" id="resumeExercicesModele"></p>
+        <button class="bouton bouton-secondaire bouton-large" type="button" id="resumeEnregistrerModele" disabled>Enregistrer comme séance type</button>
+      </div>
+      <button class="bouton bouton-principal" type="button" id="resumeFermer">Fermer</button>
     </section>
 
     <section class="ecran" id="ecran-progres" aria-labelledby="titre">

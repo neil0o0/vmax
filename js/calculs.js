@@ -8,7 +8,13 @@
    - cardio : pas de record
    ========================================================= */
 
-import { formatPoids, formatNombre } from './outils.js';
+import { formatPoids, formatNombre, cleDuJour } from './outils.js';
+
+/* Conseil de progression (exercices avec charge) :
+   si, à ta dernière séance, tu as fait au moins 12 reps à ton poids le plus lourd,
+   l'app te propose d'ajouter 2,5 kg. */
+export const REPS_POUR_MONTER = 12;
+export const PAS_PROGRESSION = 2.5;
 
 export function forceEstimee(poids, reps) {
   return reps > 0 ? poids * (1 + reps / 30) : 0;
@@ -26,6 +32,28 @@ export function meilleure(series, mode) {
   let top = null;
   series.forEach((s) => { if (!top || note(s, mode) > note(top, mode)) top = s; });
   return top;
+}
+
+// Le poids à essayer (ou null) d'après les séries d'avant aujourd'hui, de la plus récente à la plus ancienne
+export function conseilProgression(seriesAvant, mode) {
+  if (mode !== 'charge' || !seriesAvant.length) return null;
+  const jour = cleDuJour(seriesAvant[0].date);
+  const seance = seriesAvant.filter((s) => cleDuJour(s.date) === jour);
+  const plusLourd = Math.max(...seance.map((s) => s.poids));
+  const repsMax = Math.max(...seance.filter((s) => s.poids === plusLourd).map((s) => s.reps));
+  return repsMax >= REPS_POUR_MONTER ? plusLourd + PAS_PROGRESSION : null;
+}
+
+// Total soulevé : poids × reps (avec le lest pour le poids du corps ; pas le cardio)
+export function totalSouleve(series) {
+  return series.reduce((somme, s) => somme + (s.duree || s.distance ? 0 : s.poids * s.reps), 0);
+}
+
+// « 34 min », « 1 h 04 »
+export function formatDuree(millisecondes) {
+  const minutes = Math.max(0, Math.round(millisecondes / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
 }
 
 // Texte d'une série : « 80,0 kg × 8 », « 12 reps + 10,0 kg », « 30 min · 3,2 km »
