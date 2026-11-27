@@ -23,6 +23,7 @@
 
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/seance.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -43,6 +44,10 @@
   <header class="barre-haut" id="barreHaut">
     <div class="barre-haut-ligne">
       <span class="date" id="date"></span>
+      <button class="retour" id="boutonRetour" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <span id="retourTexte"></span>
+      </button>
       <span class="actions">
         <button class="avatar" id="boutonProfil" type="button" aria-label="Profil actif : Moi">M</button>
         <button class="bouton-rond" id="boutonReglages" type="button" aria-label="Réglages">
@@ -69,10 +74,54 @@
         </div>
       </div>
 
-      <div class="vide">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-        <span class="vide-titre">Bientôt ici</span>
-        <span class="vide-texte">L'écran Séance arrive à l'étape 4 : choix de l'exercice, poids, reps et records.</span>
+      <!-- E1 : choisir un exercice (voir js/ecrans/seance.js) -->
+      <div id="blocRecents" hidden>
+        <div class="etiquette">Récents</div>
+        <div class="puces" id="listeRecents"></div>
+      </div>
+      <div class="etiquette" id="etiquetteGroupes">Groupe musculaire</div>
+      <div class="groupes" id="listeGroupes" role="group" aria-labelledby="etiquetteGroupes"></div>
+      <div class="etiquette" id="titreGroupe"></div>
+      <div class="carte" id="listeExercices"></div>
+    </section>
+
+    <!-- E2 : saisir une série (voir js/ecrans/seance.js) -->
+    <section class="ecran" id="ecran-saisie" aria-labelledby="titre">
+      <div class="carte derniere-fois">
+        <div class="ligne">
+          <span class="ligne-texte"><span class="ligne-sous-titre" id="derniereQuand">La dernière fois</span><span class="ligne-titre nombre" id="derniereValeur"></span></span>
+          <span class="ligne-texte a-droite" id="blocRecord"><span class="ligne-sous-titre">Record</span><span class="ligne-titre nombre" id="recordValeur"></span></span>
+        </div>
+      </div>
+
+      <div id="saisieForce">
+        <div class="etiquette" id="etiquettePoids">Poids</div>
+        <div id="selecteurPoids"></div>
+        <p class="note" id="notePoids" hidden>Le poids ajouté (ceinture, gilet). Laisse 0 sans charge.</p>
+        <div class="etiquette">Répétitions</div>
+        <div id="selecteurReps"></div>
+      </div>
+
+      <div id="saisieCardio" hidden>
+        <div class="etiquette">Cardio</div>
+        <div class="champs-cardio">
+          <div id="champDuree"></div>
+          <div id="champDistance"></div>
+          <div id="champVitesse"></div>
+          <div id="champInclinaison"></div>
+        </div>
+      </div>
+
+      <div class="direct" id="recordDirect" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4"/></svg>
+        <span class="direct-texte"><span id="directTitre"></span><small id="directDetail"></small></span>
+      </div>
+
+      <button class="bouton bouton-principal" type="button" id="boutonEnregistrer">Enregistrer la série</button>
+
+      <div id="blocAujourdhui" hidden>
+        <div class="etiquette">Aujourd'hui</div>
+        <div class="carte" id="seriesDuJour"></div>
       </div>
     </section>
 

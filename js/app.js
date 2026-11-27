@@ -11,6 +11,7 @@ import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegard
 import { afficherMessage, dateLisible } from './outils.js';
 import { VERSION } from './version.js';
 import { EXERCICES, mettreAJourCatalogue } from './exercices.js';
+import { brancherSeance, afficherChoix, afficherSaisie, titreSaisie, retourSaisie } from './ecrans/seance.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -25,14 +26,19 @@ export const THEMES = [
   { id: 'volt',     nom: 'Volt',          fond: '#0B0B0B', accent: '#D4FF3A' },
 ];
 
-/* ---------- Les écrans ---------- */
+/* ---------- Les écrans ----------
+   titre    le grand titre en haut (texte, ou fonction qui le donne)
+   onglet   l'onglet allumé en bas (par défaut : l'écran lui-même)
+   retour   pour un sous-écran : le texte du bouton retour, et l'écran où il ramène
+   afficher ce qu'il faut recharger quand l'écran s'affiche */
 const ECRANS = {
-  seance:      'Séance',
-  progres:     'Progrès',
-  ranked:      'Ranked',
-  minuteur:    'Minuteur',
-  supplements: 'Suppléments',
-  reglages:    'Réglages',
+  seance:      { titre: 'Séance', afficher: () => Promise.all([afficherRappel(), afficherChoix()]) },
+  saisie:      { titre: titreSaisie, onglet: 'seance', retour: { texte: retourSaisie, ecran: 'seance' }, afficher: () => afficherSaisie() },
+  progres:     { titre: 'Progrès' },
+  ranked:      { titre: 'Ranked' },
+  minuteur:    { titre: 'Minuteur' },
+  supplements: { titre: 'Suppléments' },
+  reglages:    { titre: 'Réglages', afficher: () => afficherReglagesDonnees() },
 };
 const ECRAN_PAR_DEFAUT = 'seance';
 
@@ -164,31 +170,58 @@ function ecranDepuisAdresse() {
   return ECRANS[nom] ? nom : ECRAN_PAR_DEFAUT;
 }
 
+let ecranAffiche = null;
+let precedent = null; // l'écran d'avant, pour que le bouton retour revienne en arrière dans l'historique
+
 function afficherEcran(nom) {
+  const ecran = ECRANS[nom];
+  precedent = ecranAffiche;
+  ecranAffiche = nom;
+  const onglet = ecran.onglet || nom;
   document.querySelectorAll('.ecran').forEach(el => el.classList.toggle('actif', el.id === 'ecran-' + nom));
   document.querySelectorAll('.onglet').forEach(b => {
-    if (b.dataset.ecran === nom) b.setAttribute('aria-current', 'page');
+    if (b.dataset.ecran === onglet) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   const reglages = document.getElementById('boutonReglages');
   if (nom === 'reglages') reglages.setAttribute('aria-current', 'page');
   else reglages.removeAttribute('aria-current');
-  document.getElementById('titre').textContent = ECRANS[nom];
-  document.title = nom === ECRAN_PAR_DEFAUT ? 'VMAX' : `${ECRANS[nom]} · VMAX`;
+
+  // Grand titre (plus petit pour un sous-écran, où il porte un nom d'exercice)
+  const titre = typeof ecran.titre === 'function' ? ecran.titre() : ecran.titre;
+  const elTitre = document.getElementById('titre');
+  elTitre.textContent = titre;
+  elTitre.classList.toggle('petit', !!ecran.retour);
+  document.title = nom === ECRAN_PAR_DEFAUT ? 'VMAX' : `${titre} · VMAX`;
+
+  // Bouton retour à la place de la date
+  document.getElementById('date').hidden = !!ecran.retour;
+  document.getElementById('boutonRetour').hidden = !ecran.retour;
+  if (ecran.retour) document.getElementById('retourTexte').textContent = ecran.retour.texte();
+
   window.scrollTo(0, 0);
   rafraichirEcran(nom);
 }
 
 // Met à jour ce qui dépend des données sur l'écran affiché
 function rafraichirEcran(nom) {
-  const travail = nom === 'reglages' ? afficherReglagesDonnees() : nom === 'seance' ? afficherRappel() : null;
-  if (travail) travail.catch(() => { /* base indisponible : déjà signalé au démarrage */ });
+  const ecran = ECRANS[nom];
+  if (ecran && ecran.afficher) ecran.afficher().catch(() => { /* base indisponible : déjà signalé au démarrage */ });
 }
 
 function allerA(nom) {
   if (location.hash !== '#' + nom) location.hash = nom; // déclenche hashchange
   else afficherEcran(nom);
 }
+
+// Retour : on revient dans l'historique si on vient de l'écran parent (le geste retour d'Android suit),
+// sinon on y va directement
+document.getElementById('boutonRetour').addEventListener('click', () => {
+  const ecran = ECRANS[ecranAffiche];
+  if (!ecran || !ecran.retour) return;
+  if (precedent === ecran.retour.ecran) history.back();
+  else allerA(ecran.retour.ecran);
+});
 
 document.querySelector('.onglets').addEventListener('click', (e) => {
   const bouton = e.target.closest('[data-ecran]');
@@ -241,6 +274,7 @@ if ('serviceWorker' in navigator) {
 document.getElementById('version').textContent = VERSION;
 appliquerTheme();
 brancherSauvegarde();
+brancherSeance({ allerA });
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

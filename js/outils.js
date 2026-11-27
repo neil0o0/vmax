@@ -38,6 +38,53 @@ export function joursEntre(debut, fin = new Date()) {
   return Math.floor((new Date(fin) - new Date(debut)) / 86400000);
 }
 
+// « aujourd'hui », « hier », « mardi » (cette semaine), sinon « 24 nov. »
+export function jourCourt(date) {
+  const ecart = joursCalendaires(date);
+  if (ecart === 0) return "aujourd'hui";
+  if (ecart === 1) return 'hier';
+  const d = new Date(date);
+  if (ecart < 7) return d.toLocaleDateString('fr-FR', { weekday: 'long' });
+  const options = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+  return d.toLocaleDateString('fr-FR', options);
+}
+
+// « aujourd'hui », « hier », sinon « mardi 24 nov. »
+export function jourLong(date) {
+  const ecart = joursCalendaires(date);
+  if (ecart === 0) return "aujourd'hui";
+  if (ecart === 1) return 'hier';
+  const d = new Date(date);
+  const options = { weekday: 'long', day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+  return d.toLocaleDateString('fr-FR', options);
+}
+
+// Nombre de jours du calendrier entre une date et aujourd'hui (0 = aujourd'hui)
+function joursCalendaires(date) {
+  const debut = new Date(date); debut.setHours(0, 0, 0, 0);
+  const fin = new Date(); fin.setHours(0, 0, 0, 0);
+  return Math.round((fin - debut) / 86400000);
+}
+
+/* ---------- Nombres ---------- */
+// 80 → « 80,0 » ; 82,25 → « 82,25 »
+export function formatPoids(kg) {
+  return kg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+// 6.5 → « 6,5 » ; 30 → « 30 »
+export function formatNombre(n, decimales = 2) {
+  return n.toLocaleString('fr-FR', { maximumFractionDigits: decimales });
+}
+
+// Lit un nombre tapé à la française (« 82,5 ») ; NaN si ce n'en est pas un
+export function lireNombre(texte) {
+  const propre = String(texte).trim().replace(/\s/g, '').replace(',', '.');
+  return propre === '' ? NaN : Number(propre);
+}
+
 // « 1 série », « 342 séries »
 export function pluriel(nombre, mot, motPluriel = mot + 's') {
   return nombre.toLocaleString('fr-FR') + ' ' + (nombre > 1 ? motPluriel : mot);
