@@ -1,0 +1,154 @@
+/* =========================================================
+   BASE DE VMAX : mise en page et éléments communs
+   Les couleurs viennent toutes de css/themes.css.
+   ========================================================= */
+
+:root {
+  --police: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rayon: 16px;               /* arrondi des cartes */
+  --marge: 14px;               /* marge des cartes sur les côtés */
+  --toucher: 44px;             /* taille minimale d'une zone de toucher */
+  --duree: 220ms;              /* durée des animations (toujours sous 300 ms) */
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --haut: env(safe-area-inset-top, 0px);
+  --bas: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  transition: background-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.nombre { font-variant-numeric: tabular-nums; }
+.masque-visuel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Barre du haut (verre dépoli) ---------- */
+.barre-haut {
+  position: sticky; top: 0; z-index: 20;
+  padding: calc(var(--haut) + 8px) max(18px, env(safe-area-inset-right, 0px)) 8px max(18px, env(safe-area-inset-left, 0px));
+  background: var(--verre);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duree) var(--courbe);
+}
+.barre-haut.defile { border-bottom-color: var(--separateur); }
+.barre-haut-ligne { display: flex; align-items: center; justify-content: space-between; min-height: var(--toucher); }
+.date { font-size: 14px; color: var(--texte-2); }
+.actions { display: flex; gap: 8px; }
+.avatar, .bouton-rond {
+  width: var(--toucher); height: var(--toucher); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.avatar { background: var(--accent-bouton); color: var(--sur-accent); font-weight: 800; font-size: 16px; }
+.bouton-rond { background: var(--carte); }
+.bouton-rond svg { width: 21px; height: 21px; }
+.bouton-rond[aria-current="page"] { color: var(--accent-texte); }
+.grand-titre {
+  margin: 2px 0 4px; font-weight: 800; text-transform: uppercase;
+  font-size: 32px; line-height: 1.05; letter-spacing: -0.01em;
+}
+
+/* ---------- Écrans ---------- */
+main {
+  max-width: 560px; margin: 0 auto;
+  padding: 4px 0 calc(110px + var(--bas));
+}
+.ecran { display: none; }
+.ecran.actif { display: block; animation: apparition var(--duree) var(--courbe); }
+@keyframes apparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Titres de groupe, cartes, lignes ---------- */
+.etiquette {
+  font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--texte-2); margin: 22px 18px 8px;
+}
+.carte { background: var(--carte); border-radius: var(--rayon); margin: 0 var(--marge); overflow: hidden; }
+.ligne {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 11px 14px; position: relative; width: 100%; text-align: left;
+}
+.ligne + .ligne::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--separateur); }
+.ligne-texte { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ligne-titre { font-size: 16px; font-weight: 600; }
+.ligne-sous-titre { font-size: 13.5px; color: var(--texte-2); }
+.note { font-size: 13.5px; color: var(--texte-2); margin: 8px 18px 0; line-height: 1.4; }
+
+/* ---------- État vide (écrans pas encore construits) ---------- */
+.vide {
+  margin: 16px var(--marge) 0; padding: 32px 20px; border-radius: 20px; background: var(--carte);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+}
+.vide svg { width: 40px; height: 40px; color: var(--accent-texte); }
+.vide-titre { font-weight: 800; text-transform: uppercase; font-size: 18px; margin-top: 4px; }
+.vide-texte { font-size: 15px; color: var(--texte-2); max-width: 30ch; }
+
+/* ---------- Pastilles de thème ---------- */
+.pastilles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; padding: 4px 14px 14px; }
+.pastille {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-height: var(--toucher); padding: 8px 4px; border-radius: 14px; font-size: 12.5px; font-weight: 600;
+}
+.pastille-couleur {
+  width: 40px; height: 40px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
+}
+.pastille[aria-checked="true"] .pastille-couleur { box-shadow: 0 0 0 3px var(--carte), 0 0 0 5px var(--texte); }
+.pastille:active .pastille-couleur { transform: scale(0.92); }
+
+/* ---------- Interrupteur ---------- */
+.interrupteur { position: relative; width: 51px; height: 31px; flex-shrink: 0; }
+.interrupteur input { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.interrupteur span { position: absolute; inset: 0; border-radius: 16px; background: var(--separateur); transition: background-color var(--duree) var(--courbe); }
+.interrupteur span::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform var(--duree) var(--courbe);
+}
+.interrupteur input:checked + span { background: var(--succes); }
+.interrupteur input:checked + span::after { transform: translateX(20px); }
+.interrupteur input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Barre d'onglets du bas (verre dépoli) ---------- */
+.onglets {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; justify-content: space-around;
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + var(--bas)) max(8px, env(safe-area-inset-left, 0px));
+  background: var(--verre);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid var(--separateur);
+}
+.onglet {
+  flex: 1; max-width: 96px; min-height: 50px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 700; color: var(--texte-2);
+  transition: color var(--duree) var(--courbe);
+}
+.onglet svg { width: 25px; height: 25px; }
+.onglet[aria-current="page"] { color: var(--accent-texte); }
+
+/* ---------- Message en bas de l'écran ---------- */
+.message {
+  position: fixed; left: 50%; bottom: calc(80px + var(--bas)); z-index: 40;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  max-width: min(86vw, 420px); width: max-content; text-align: center;
+  padding: 12px 18px; border-radius: 22px; background: var(--texte); color: var(--fond);
+  font-size: 15px; font-weight: 600;
+  transition: opacity var(--duree) var(--courbe), transform var(--duree) var(--courbe);
+}
+.message.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Moins d'animations si le téléphone le demande ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
