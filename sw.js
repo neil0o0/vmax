@@ -8,7 +8,7 @@
    téléphones garderont l'ancienne version.
    ========================================================= */
 
-const VERSION = '0.6.0'; // le même numéro que dans js/version.js
+const VERSION = '0.7.0'; // le même numéro que dans js/version.js
 const CACHE = 'vmax-' + VERSION;
 const CACHE_POLICES = 'vmax-polices';
 
@@ -21,6 +21,7 @@ const FICHIERS = [
   './css/seance.css',
   './css/minuteur.css',
   './css/types.css',
+  './css/progres.css',
   './js/app.js',
   './js/version.js',
   './js/outils.js',
@@ -34,6 +35,7 @@ const FICHIERS = [
   './js/seances.js',
   './js/ecrans/types.js',
   './js/ecrans/resume.js',
+  './js/ecrans/progres.js',
   './icones/icone-192.png',
   './icones/icone-512.png',
   './icones/apple-touch-icon.png',

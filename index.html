@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/seance.css">
   <link rel="stylesheet" href="css/minuteur.css">
   <link rel="stylesheet" href="css/types.css">
+  <link rel="stylesheet" href="css/progres.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -187,11 +188,82 @@
       <button class="bouton bouton-principal" type="button" id="resumeFermer">Fermer</button>
     </section>
 
+    <!-- E5 : Progrès (voir js/ecrans/progres.js) -->
     <section class="ecran" id="ecran-progres" aria-labelledby="titre">
-      <div class="vide">
+      <div class="vide" id="progresVide" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M16 6h4v4"/></svg>
-        <span class="vide-titre">Bientôt ici</span>
-        <span class="vide-texte">L'écran Progrès arrive à l'étape 7 : graphique, objectifs et calendrier.</span>
+        <span class="vide-titre">Pas encore de séries</span>
+        <span class="vide-texte">Enregistre ta première série dans Séance : ta progression s'affichera ici.</span>
+      </div>
+
+      <div id="progresContenu">
+        <!-- Exercice suivi : liste native du téléphone, posée sur la ligne -->
+        <div class="carte choix-exercice">
+          <label class="ligne" for="progresExercice">
+            <span class="ligne-titre">Exercice</span>
+            <span class="ligne-valeur"><span id="progresExerciceNom"></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></span>
+          </label>
+          <select id="progresExercice" aria-label="Exercice suivi"></select>
+        </div>
+
+        <div class="navigation-mois">
+          <button class="bouton-mois" type="button" id="moisPrecedent" aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="nom-mois" id="progresMois" aria-live="polite"></span>
+          <button class="bouton-mois" type="button" id="moisSuivant" aria-label="Mois suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="bouton-tout" type="button" id="moisTout" aria-pressed="false">Tout</button>
+        </div>
+
+        <div class="chiffres">
+          <div class="chiffre"><b class="nombre" id="statRecord">—</b><span>Record</span></div>
+          <div class="chiffre"><b class="nombre" id="statDerniere">—</b><span>Dernière</span></div>
+          <div class="chiffre"><b class="nombre" id="statSeances">0</b><span>Séances</span></div>
+        </div>
+
+        <div class="segments-courbe" id="progresCourbes" role="radiogroup" aria-label="Courbe affichée"></div>
+        <div class="graphique" id="progresGraphique"></div>
+        <p class="note centre" id="progresSansSerie" hidden></p>
+        <p class="note centre nombre" id="progresPoint" aria-live="polite"></p>
+
+        <div id="progresBlocSeries" hidden>
+          <div class="etiquette">Séries</div>
+          <div class="carte" id="progresSeries"></div>
+          <button class="bouton-texte" type="button" id="progresVoirTout" hidden></button>
+        </div>
+
+        <div id="progresBlocObjectif">
+          <div class="etiquette">Objectif</div>
+          <div class="carte objectif" id="objectifCarte" hidden>
+            <div class="objectif-tete">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
+              <span class="ligne-texte"><span class="ligne-titre" id="objectifTitre"></span><span class="ligne-sous-titre" id="objectifEcheance"></span></span>
+              <button class="lien-modifier" type="button" id="objectifModifier">Modifier</button>
+            </div>
+            <div class="objectif-barre" aria-hidden="true"><i id="objectifBarre"></i></div>
+            <div class="objectif-infos nombre"><span id="objectifActuel"></span><span id="objectifReste"></span></div>
+          </div>
+          <button class="bouton bouton-secondaire bouton-large" type="button" id="objectifAjouter" hidden>Fixer un objectif</button>
+          <div class="carte objectif-formulaire" id="objectifFormulaire" hidden>
+            <label class="ligne" for="objectifCible">
+              <span class="ligne-titre" id="objectifCibleNom">Poids à soulever</span>
+              <span class="champ-objectif"><input id="objectifCible" type="text" inputmode="decimal" autocomplete="off" placeholder="100"><span id="objectifUnite">kg</span></span>
+            </label>
+            <label class="ligne" for="objectifDate">
+              <span class="ligne-titre">D'ici (facultatif)</span>
+              <input class="champ-mois" id="objectifDate" type="month">
+            </label>
+            <div class="objectif-boutons">
+              <button class="bouton bouton-secondaire" type="button" id="objectifAnnuler">Annuler</button>
+              <button class="bouton" type="button" id="objectifEnregistrer">Enregistrer</button>
+            </div>
+            <button class="bouton-texte" type="button" id="objectifSupprimer" hidden>Supprimer l'objectif</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="etiquette">Régularité · <span id="progresCalendrierTitre"></span></div>
+      <div class="carte calendrier">
+        <div class="cal-grille" id="progresCalendrier"></div>
+        <p class="cal-infos" id="progresRegularite"></p>
       </div>
     </section>
 
