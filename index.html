@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/progres.css">
   <link rel="stylesheet" href="css/ranked.css">
   <link rel="stylesheet" href="css/supplements.css">
+  <link rel="stylesheet" href="css/reglages.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -192,6 +193,35 @@
         <button class="bouton bouton-secondaire bouton-large" type="button" id="resumeEnregistrerModele" disabled>Enregistrer comme séance type</button>
       </div>
       <button class="bouton bouton-principal" type="button" id="resumeFermer">Fermer</button>
+    </section>
+
+    <!-- Gestion des exercices (voir js/ecrans/reglages.js) -->
+    <section class="ecran" id="ecran-exercices" aria-labelledby="titre">
+      <div class="etiquette">Groupe</div>
+      <div class="groupes" id="exercicesGroupes"></div>
+      <div class="etiquette" id="exercicesTitreGroupe"></div>
+      <div class="carte" id="exercicesListe"></div>
+      <p class="note" id="exercicesMasquesInfo"></p>
+      <button class="bouton-texte" type="button" id="reafficherTout" hidden>Tout réafficher</button>
+
+      <div class="etiquette">Ajouter un exercice</div>
+      <div class="carte">
+        <label class="ligne" for="ajoutGroupe">
+          <span class="ligne-titre">Groupe</span>
+          <span class="edition-actions"><select id="ajoutGroupe"></select></span>
+        </label>
+        <input class="champ-texte" id="ajoutNouveauGroupe" type="text" maxlength="30" placeholder="Nom du nouveau groupe" autocomplete="off" aria-label="Nom du nouveau groupe" hidden>
+        <input class="champ-texte" id="ajoutNom" type="text" maxlength="40" placeholder="Nom de l'exercice" autocomplete="off" aria-label="Nom de l'exercice">
+        <div class="ligne">
+          <span class="ligne-titre" id="ajoutModeTitre">Type</span>
+          <span class="choix-sexe" id="ajoutMode" role="radiogroup" aria-labelledby="ajoutModeTitre">
+            <button type="button" role="radio" data-mode="charge" aria-checked="true">Avec charge</button>
+            <button type="button" role="radio" data-mode="corps" aria-checked="false">Poids du corps</button>
+          </span>
+        </div>
+      </div>
+      <button class="bouton bouton-principal" type="button" id="ajouterExercice">Ajouter l'exercice</button>
+      <p class="note">Renommer garde toutes tes séries. Un exercice perso se classe dans Ranked une fois que tu lui as choisi un modèle.</p>
     </section>
 
     <!-- E5 : Progrès (voir js/ecrans/progres.js) -->
@@ -409,6 +439,32 @@
     </section>
 
     <section class="ecran" id="ecran-reglages" aria-labelledby="titre">
+      <!-- Profils, Toi, Contenu : voir js/ecrans/reglages.js -->
+      <div class="etiquette etiquette-action"><span>Profils</span><button class="lien-modifier" type="button" id="profilsModifier">Modifier</button></div>
+      <div class="carte" id="listeProfilsReglages" role="radiogroup" aria-label="Profil actif"></div>
+      <div class="carte complements-ajout" id="ajoutProfil" hidden>
+        <label class="masque-visuel" for="nouveauProfil">Nom du nouveau profil</label>
+        <input class="champ-texte" id="nouveauProfil" type="text" maxlength="24" placeholder="Nouveau profil" autocomplete="off">
+        <span class="edition-actions"><button class="bouton" type="button" id="ajouterProfil">Ajouter</button></span>
+      </div>
+      <p class="note">Chaque profil a ses séries, ses séances types et ses rangs. Supprimer un profil efface aussi ses séries.</p>
+
+      <div class="etiquette">Toi</div>
+      <div class="carte">
+        <label class="ligne" for="reglagePoidsCorps">
+          <span class="ligne-titre">Poids du corps</span>
+          <span class="champ-objectif"><input id="reglagePoidsCorps" type="text" inputmode="decimal" autocomplete="off" placeholder="80"><span>kg</span></span>
+        </label>
+        <div class="ligne">
+          <span class="ligne-titre" id="reglageSexeTitre">Sexe</span>
+          <span class="choix-sexe" id="reglageSexe" role="radiogroup" aria-labelledby="reglageSexeTitre">
+            <button type="button" role="radio" data-sexe="h" aria-checked="false">Homme</button>
+            <button type="button" role="radio" data-sexe="f" aria-checked="false">Femme</button>
+          </span>
+        </div>
+      </div>
+      <p class="note">Sert à calculer tes rangs.</p>
+
       <div class="etiquette" id="etiquetteTheme">Thème</div>
       <div class="carte">
         <div class="pastilles" id="pastilles" role="radiogroup" aria-labelledby="etiquetteTheme"></div>
@@ -420,7 +476,6 @@
           <span class="interrupteur"><input type="checkbox" id="themeAuto"><span></span></span>
         </label>
       </div>
-      <p class="note">Les autres réglages (profils, poids du corps, exercices) arrivent à l'étape 10.</p>
 
       <div class="etiquette">Minuteur</div>
       <div class="carte">
@@ -440,6 +495,22 @@
           <span class="ligne-titre">Écran allumé pendant le repos</span>
           <span class="interrupteur"><input type="checkbox" id="reglageEcran"><span></span></span>
         </label>
+      </div>
+
+      <div class="etiquette">Contenu</div>
+      <div class="carte">
+        <button class="ligne" type="button" id="ouvrirExercices">
+          <span class="ligne-texte"><span class="ligne-titre">Exercices</span><span class="ligne-sous-titre">Ajouter, renommer, masquer</span></span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="ligne" type="button" id="ouvrirSeancesTypes">
+          <span class="ligne-titre">Séances types</span>
+          <span class="ligne-valeur nombre"><span id="nombreSeancesTypes">0</span></span>
+        </button>
+        <button class="ligne" type="button" id="ouvrirComplements">
+          <span class="ligne-titre">Compléments</span>
+          <span class="ligne-valeur nombre"><span id="nombreComplementsReglages">0</span></span>
+        </button>
       </div>
 
       <div class="etiquette">Sauvegarde</div>

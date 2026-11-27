@@ -124,6 +124,20 @@ export async function ecrireEnUneFois(changements) {
   });
 }
 
+// Supprime plusieurs lignes d'un tiroir d'un coup
+export async function supprimerTout(nom, cles) {
+  if (!cles.length) return;
+  modifications++;
+  const base = await ouvrirBase();
+  return new Promise((reussite, echec) => {
+    const transaction = base.transaction(nom, 'readwrite');
+    const t = transaction.objectStore(nom);
+    cles.forEach((c) => t.delete(c));
+    transaction.oncomplete = () => reussite();
+    transaction.onerror = () => echec(transaction.error);
+  });
+}
+
 // Écrit plusieurs lignes dans un tiroir : soit tout est enregistré, soit rien
 export async function ecrireTout(nom, objets) {
   return ecrireEnUneFois({ [nom]: objets });

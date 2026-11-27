@@ -18,6 +18,7 @@ import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
 import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
 import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
+import { brancherReglages, afficherReglagesComplets, afficherExercices } from './ecrans/reglages.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -49,7 +50,8 @@ const ECRANS = {
   ranked:        { titre: 'Ranked', afficher: () => afficherRanked() },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
   supplements:   { titre: 'Suppléments', afficher: () => afficherSupplements() },
-  reglages:    { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
+  reglages:      { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesComplets(), afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
+  exercices:     { titre: 'Exercices', retour: () => ({ texte: 'Réglages', ecran: 'reglages' }), afficher: () => afficherExercices() },
 };
 const ECRAN_PAR_DEFAUT = 'seance';
 
@@ -294,6 +296,7 @@ brancherResume({ allerA });
 brancherProgres();
 brancherRanked();
 brancherSupplements();
+brancherReglages({ allerA });
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

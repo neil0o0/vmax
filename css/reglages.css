@@ -1,0 +1,23 @@
+/* =========================================================
+   RÉGLAGES (E9) et gestion des exercices
+   ========================================================= */
+
+.etiquette-action { display: flex; align-items: center; justify-content: space-between; }
+.etiquette-action .lien-modifier { min-height: 36px; text-transform: none; letter-spacing: 0; font-size: 14.5px; }
+
+.pastille-profil {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 800; font-size: 15px;
+}
+.coche-profil { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent-texte); }
+.champ-profil { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--fond); }
+
+/* ---------- Gestion des exercices ---------- */
+.ligne-gestion { align-items: center; }
+.ligne-gestion.masque .ligne-titre { color: var(--texte-2); text-decoration: line-through; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.etiquettes .marque-perso { margin-left: 0; }
+.actions-gestion { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.actions-gestion button { min-height: 36px; font-size: 14px; }
+.champ-renommer { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--fond); }
+#ecran-exercices .champ-texte + .champ-texte, #ajoutNouveauGroupe { border-top: 1px solid var(--separateur); }
