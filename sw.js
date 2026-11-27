@@ -8,7 +8,7 @@
    téléphones garderont l'ancienne version.
    ========================================================= */
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2'; // le même numéro que dans js/version.js
 const CACHE = 'vmax-' + VERSION;
 const CACHE_POLICES = 'vmax-polices';
 
@@ -19,6 +19,7 @@ const FICHIERS = [
   './css/themes.css',
   './css/base.css',
   './js/app.js',
+  './js/version.js',
   './js/outils.js',
   './js/donnees.js',
   './js/sauvegarde.js',

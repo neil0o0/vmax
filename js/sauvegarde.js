@@ -13,6 +13,7 @@ import {
   protegerDonnees, numeroModification, PROFIL_PAR_DEFAUT, REGLAGES_PAR_DEFAUT,
 } from './donnees.js';
 import { afficherMessage, echapper, cleDuJour, dateLisible, joursEntre, pluriel } from './outils.js';
+import { VERSION } from './version.js';
 
 const FORMAT = 4;                 // format des fichiers de cette app (l'ancienne app était au format 3)
 const JOURS_ENTRE_RAPPELS = 14;   // rappel de sauvegarde toutes les 2 semaines
@@ -453,6 +454,7 @@ function remplirApercu(analyse, comparaison, profilsActuels) {
   if (!series.length) {
     if (analyse.cles.length) lignes.push(['Ce fichier contient', echapper(analyse.cles.join(', '))]);
     if (analyse.exemple.length) lignes.push(['Une ligne contient', echapper(analyse.exemple.join(', '))]);
+    lignes.push(["Version de l'app", VERSION]);
   }
 
   document.getElementById('importSource').textContent = analyse.source +

@@ -12,6 +12,8 @@ Les données de chaque personne restent sur son propre téléphone.
 | La liste des thèmes proposés dans Réglages | `js/app.js`, la liste `THEMES` |
 | La taille des arrondis, des marges ou des animations | `css/base.css`, le haut du fichier |
 | Le texte d'un écran | `index.html` |
+| Le stockage des données (base du téléphone) | `js/donnees.js` |
+| L'import, l'export et le rappel de sauvegarde | `js/sauvegarde.js` |
 
 ## Tester sur l'ordinateur
 
@@ -25,8 +27,9 @@ Ouvre ensuite http://localhost:5173 dans Chrome. Pour voir l'app comme sur un t�
 
 ## Publier une nouvelle version
 
-1. Dans `sw.js` et `js/app.js`, augmente le numéro `VERSION` (par exemple 0.1.0 devient 0.2.0).
-   Sans ça, les téléphones gardent l'ancienne version en mémoire.
+1. Dans `sw.js` et `js/version.js`, augmente le numéro `VERSION` (par exemple 0.2.2 devient 0.2.3).
+   Les deux numéros doivent être identiques. Sans ça, les téléphones gardent l'ancienne version en mémoire.
+   À l'ouverture suivante, l'app installe la nouvelle version et se recharge toute seule.
 2. Envoie les fichiers sur GitHub. GitHub Pages met le site à jour en une ou deux minutes.
 
 ## Installer l'app sur un téléphone

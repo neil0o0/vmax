@@ -9,8 +9,7 @@
 import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donneesProtegees } from './donnees.js';
 import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
 import { afficherMessage, dateLisible } from './outils.js';
-
-export const VERSION = '0.2.1';
+import { VERSION } from './version.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -213,10 +212,25 @@ window.addEventListener('scroll', () => {
 const aujourdhui = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 document.getElementById('date').textContent = aujourdhui.charAt(0).toUpperCase() + aujourdhui.slice(1);
 
-/* ---------- Hors connexion ---------- */
+/* ---------- Hors connexion et mises à jour ---------- */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => { /* l'app marche quand même, sans le mode hors connexion */ });
+  });
+
+  // Une nouvelle version vient de s'installer : on recharge une fois pour l'afficher tout de suite
+  const dejaInstallee = !!navigator.serviceWorker.controller;
+  let rechargee = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!dejaInstallee || rechargee) return;
+    rechargee = true;
+    location.reload();
+  });
+
+  // Quand on revient dans l'app (sans la relancer), on regarde s'il y a une nouvelle version
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
   });
 }
 
