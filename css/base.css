@@ -14,7 +14,9 @@
   --bas: env(safe-area-inset-bottom, 0px);
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* touch-action: manipulation : pas de zoom quand on touche deux fois vite (par exemple sur + ou −),
+   mais le zoom à deux doigts reste possible */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html, body { margin: 0; min-height: 100%; }
 body {
   background: var(--fond);

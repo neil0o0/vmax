@@ -1,8 +1,8 @@
 /* =========================================================
    VMAX : écran Séance
    ---------------------------------------------------------
-   E1 « choisir » (#seance) : tes exercices récents, les groupes,
-                              les exercices du groupe avec ta dernière série
+   E1 « choisir » (#seance) : les groupes, puis les exercices du groupe
+                              avec ta dernière série
    E2 « saisir » (#saisie)  : la dernière fois et ton record, le poids et
                               les reps (ou le cardio), le record en direct,
                               les séries du jour
@@ -71,20 +71,6 @@ export async function afficherChoix() {
     const derniere = mesSeries[0];
     groupeChoisi = derniere && groupes.some((g) => g.groupe === derniere.groupe) ? derniere.groupe : groupes[0].groupe;
   }
-
-  // Récents : les 3 derniers exercices différents
-  const vus = new Set();
-  const recents = [];
-  for (const s of mesSeries) {
-    const k = cle(s.groupe, s.exercice);
-    if (vus.has(k)) continue;
-    vus.add(k);
-    recents.push(s);
-    if (recents.length === 3) break;
-  }
-  $('blocRecents').hidden = !recents.length;
-  $('listeRecents').innerHTML = recents.map((s) =>
-    `<button class="puce" type="button" data-groupe="${echapper(s.groupe)}" data-nom="${echapper(s.exercice)}">${echapper(s.exercice)}</button>`).join('');
 
   $('listeGroupes').innerHTML = groupes.map((g) =>
     `<button class="groupe-bouton" type="button" aria-pressed="${g.groupe === groupeChoisi}" data-groupe="${echapper(g.groupe)}">${echapper(g.groupe)}</button>`).join('');
@@ -298,11 +284,6 @@ export function brancherSeance(navigation) {
   $('listeExercices').addEventListener('click', (e) => {
     const ligne = e.target.closest('[data-nom]');
     if (ligne) ouvrirExercice(ligne.dataset.groupe, ligne.dataset.nom, groupeChoisi);
-  });
-
-  $('listeRecents').addEventListener('click', (e) => {
-    const puce = e.target.closest('[data-nom]');
-    if (puce) ouvrirExercice(puce.dataset.groupe, puce.dataset.nom, puce.dataset.groupe);
   });
 
   $('boutonEnregistrer').addEventListener('click', enregistrer);
