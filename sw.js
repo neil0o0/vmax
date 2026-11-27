@@ -8,7 +8,7 @@
    téléphones garderont l'ancienne version.
    ========================================================= */
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const CACHE = 'vmax-' + VERSION;
 const CACHE_POLICES = 'vmax-polices';
 

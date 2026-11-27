@@ -10,7 +10,7 @@ import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donnees
 import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
 import { afficherMessage, dateLisible } from './outils.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [

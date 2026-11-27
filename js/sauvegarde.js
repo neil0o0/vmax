@@ -22,27 +22,43 @@ const COULEURS_PROFILS = ['#FF3B30', '#0A66FF', '#1E9E57', '#FF9F0A', '#AF52DE',
 /* =========================================================
    1. LIRE UN FICHIER DE SAUVEGARDE
    ---------------------------------------------------------
-   Formats acceptés :
-   A. cette app        { app:'vmax', version:4, series, complements, reglages, … }
-   B. l'ancienne app   { app:'vmax', version:3, logs, deletedIds, supplements, settings }
+   Formats acceptés (reconnus d'après leur contenu, pas d'après leur numéro de version) :
+   A. cette app        { app:'vmax', series, complements, reglages, … }
+   B. l'ancienne app   { app:'vmax', logs, deletedIds, supplements, settings }
+                       (la liste « logs » peut aussi être rangée un niveau plus bas)
    C. une liste de séries seule : [ { muscle, exercise, weight, reps, date }, … ]
    D. une copie de la mémoire de l'ancienne app : { forge_gym_logs_v1: …, vmax_settings_v1: …, … }
+   Dans les séries, les noms anglais (muscle, exercise, weight…) et français
+   (groupe, exercice, poids…) sont acceptés partout.
    Renvoie une « analyse » : les données converties au format de cette app.
    ========================================================= */
 export function analyserSauvegarde(texte) {
-  const analyse = lireContenu(texte);
+  let contenu;
+  try { contenu = JSON.parse(texte); } catch (e) { throw new Error('illisible'); }
+  const analyse = lireContenu(contenu);
   analyse.series = dedoublonner(analyse.series); // une même série présente deux fois dans le fichier ne compte qu'une fois
+  // Pour comprendre un fichier où aucune série n'est trouvée
+  analyse.cles = Array.isArray(contenu) ? [] : Object.keys(contenu);
   return analyse;
 }
 
-function lireContenu(texte) {
-  let contenu;
-  try { contenu = JSON.parse(texte); } catch (e) { throw new Error('illisible'); }
+function estObjet(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
 
+function lireContenu(contenu) {
   if (Array.isArray(contenu)) return lireAncienFormat({ logs: contenu }, 'Liste de séries');
-  if (!contenu || typeof contenu !== 'object') throw new Error('inconnu');
-  if (contenu.app === 'vmax' && Number(contenu.version) >= 4) return lireNouveauFormat(contenu);
+  if (!estObjet(contenu)) throw new Error('inconnu');
+
+  // A. Cette app : la liste s'appelle « series »
+  if (Array.isArray(contenu.series)) return lireNouveauFormat(contenu);
+
+  // B. L'ancienne app : la liste s'appelle « logs », au premier niveau ou juste en dessous
   if (Array.isArray(contenu.logs)) return lireAncienFormat(contenu, "Sauvegarde de l'ancienne app");
+  const dessous = Object.values(contenu).find((v) => estObjet(v) && Array.isArray(v.logs));
+  if (dessous) return lireAncienFormat({ exportedAt: contenu.exportedAt, ...dessous }, "Sauvegarde de l'ancienne app");
+
+  // D. Copie de la mémoire de l'ancienne app
   if ('forge_gym_logs_v1' in contenu) {
     // Les valeurs peuvent être du texte JSON (copie brute) ou déjà des objets
     const valeur = (cle) => {
@@ -58,7 +74,26 @@ function lireContenu(texte) {
       rankDifficulty: valeur('forge_gym_rankdiff_v1'),
     }, "Mémoire de l'ancienne app");
   }
+
+  // Fichier marqué VMAX mais sans liste de séries reconnue : on l'ouvre quand même,
+  // l'aperçu dira ce qu'il contient
+  if (contenu.app === 'vmax') return lireNouveauFormat(contenu);
   throw new Error('inconnu');
+}
+
+// Une série brute, avec des noms anglais (ancienne app) ou français (cette app)
+function serieDepuis(brute) {
+  if (!estObjet(brute)) return null;
+  const choisir = (...noms) => noms.map((n) => brute[n]).find((v) => v !== undefined && v !== null);
+  return serieValide({
+    id: choisir('id'),
+    profil: choisir('profil', 'profileId'),
+    groupe: choisir('groupe', 'muscle'),
+    exercice: choisir('exercice', 'exercise'),
+    poids: choisir('poids', 'weight'),
+    reps: choisir('reps'),
+    date: choisir('date'),
+  });
 }
 
 // Un nombre, ou NaN si la valeur est vide ou n'est pas un nombre
@@ -103,11 +138,10 @@ function lireAncienFormat(ancien, source) {
   const supprimees = new Set((Array.isArray(ancien.deletedIds) ? ancien.deletedIds : []).map(String));
   let abimees = 0;
 
+  const lignes = Array.isArray(ancien.logs) ? ancien.logs : [];
   const series = [];
-  (Array.isArray(ancien.logs) ? ancien.logs : []).forEach((l) => {
-    const s = l && typeof l === 'object' && serieValide({
-      id: l.id, profil: l.profileId, groupe: l.muscle, exercice: l.exercise, poids: l.weight, reps: l.reps, date: l.date,
-    });
+  lignes.forEach((l) => {
+    const s = serieDepuis(l);
     if (!s) { abimees++; return; }
     if (!supprimees.has(s.id)) series.push(s);
   });
@@ -148,15 +182,19 @@ function lireAncienFormat(ancien, source) {
   }
   if (['souple', 'standard', 'strict'].includes(ancien.rankDifficulty)) reglages.difficulteRang = ancien.rankDifficulty;
 
-  return { source, exporteLe: ancien.exportedAt || null, series, complements, reglages, seancesTypes: [], objectifs: [], abimees };
+  return {
+    source, exporteLe: ancien.exportedAt || null, series, complements, reglages, seancesTypes: [], objectifs: [], abimees,
+    exemple: estObjet(lignes[0]) ? Object.keys(lignes[0]) : [],
+  };
 }
 
 /* ---------- A : cette app ---------- */
 function lireNouveauFormat(c) {
   let abimees = 0;
+  const lignes = Array.isArray(c.series) ? c.series : [];
   const series = [];
-  (Array.isArray(c.series) ? c.series : []).forEach((brute) => {
-    const s = brute && typeof brute === 'object' && serieValide(brute);
+  lignes.forEach((brute) => {
+    const s = serieDepuis(brute);
     // On garde aussi les champs en plus (par exemple ceux du cardio)
     if (s) series.push({ ...brute, ...s });
     else abimees++;
@@ -178,8 +216,9 @@ function lireNouveauFormat(c) {
 
   const avecId = (liste) => (Array.isArray(liste) ? liste.filter((x) => x && typeof x === 'object' && x.id) : []);
   return {
-    source: 'Sauvegarde VMAX', exporteLe: c.exporteLe || null, series, complements, reglages,
+    source: 'Sauvegarde VMAX', exporteLe: c.exporteLe || c.exportedAt || null, series, complements, reglages,
     seancesTypes: avecId(c.seancesTypes), objectifs: avecId(c.objectifs), abimees,
+    exemple: estObjet(lignes[0]) ? Object.keys(lignes[0]) : [],
   };
 }
 
@@ -410,13 +449,20 @@ function remplirApercu(analyse, comparaison, profilsActuels) {
   }
   if (analyse.seancesTypes.length) lignes.push(['Séances types', String(analyse.seancesTypes.length)]);
   if (analyse.objectifs.length) lignes.push(['Objectifs', String(analyse.objectifs.length)]);
+  // Aucune série trouvée : on montre ce que contient le fichier, pour pouvoir corriger la lecture
+  if (!series.length) {
+    if (analyse.cles.length) lignes.push(['Ce fichier contient', echapper(analyse.cles.join(', '))]);
+    if (analyse.exemple.length) lignes.push(['Une ligne contient', echapper(analyse.exemple.join(', '))]);
+  }
 
   document.getElementById('importSource').textContent = analyse.source +
     (analyse.exporteLe && !isNaN(new Date(analyse.exporteLe)) ? `, exportée le ${dateLisible(analyse.exporteLe)}.` : '.');
   document.getElementById('importContenu').innerHTML = lignes.map(([titre, valeur]) => `
     <div class="ligne"><span class="ligne-texte"><span class="ligne-sous-titre">${titre}</span><span class="ligne-titre">${valeur}</span></span></div>`).join('');
 
-  const notes = ["Rien n'est effacé : seules les séries qui manquent sont ajoutées."];
+  const notes = series.length
+    ? ["Rien n'est effacé : seules les séries qui manquent sont ajoutées."]
+    : ["Aucune série trouvée dans ce fichier. La liste ci-dessus montre ce qu'il contient."];
   if (comparaison.dejaLa) notes.push(`${pluriel(comparaison.dejaLa, 'série est', 'séries sont')} déjà sur ce téléphone.`);
   if (comparaison.appVide && Object.keys(analyse.reglages).length) notes.push('Tes réglages (profils, minuteur, exercices, compléments) sont aussi repris.');
   if (analyse.abimees) notes.push(`${pluriel(analyse.abimees, 'ligne abîmée sera ignorée', 'lignes abîmées seront ignorées')}.`);
