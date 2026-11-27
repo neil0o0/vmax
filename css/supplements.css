@@ -1,0 +1,46 @@
+/* =========================================================
+   ÉCRAN SUPPLÉMENTS (E8)
+   Le calendrier reprend les styles de css/progres.css.
+   ========================================================= */
+
+.complements-tete {
+  position: relative; margin: 8px var(--marge) 0; padding: 16px; border-radius: 20px; background: var(--carte);
+  display: flex; align-items: center; gap: 16px;
+}
+.complements-tete > svg { flex-shrink: 0; }
+.complements-compte {
+  position: absolute; left: 16px; top: 50%; width: 96px; transform: translateY(-50%);
+  text-align: center; font-size: 24px; font-weight: 800; pointer-events: none;
+}
+.complements-titre { font-weight: 800; text-transform: uppercase; font-size: 16px; }
+.anneau-complements {
+  fill: none; stroke: var(--accent); stroke-width: 11; stroke-linecap: round;
+  stroke-dasharray: 326.7; stroke-dashoffset: 326.7;
+  transition: stroke-dashoffset var(--duree) var(--courbe), stroke var(--duree) var(--courbe);
+}
+.anneau-complements.complet { stroke: var(--succes); }
+.complements-tete .anneau-fond { fill: none; stroke: var(--fond); stroke-width: 11; }
+.serie-jours {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 8px;
+  padding: 6px 10px; border-radius: 10px; background: var(--teinte); color: var(--accent-texte); font-size: 13px; font-weight: 800;
+}
+.serie-jours svg { width: 16px; height: 16px; }
+
+.ligne-complement { transition: background-color var(--duree) var(--courbe); }
+.ligne-complement:active { background: var(--teinte); }
+
+/* ---------- Modifier la liste ---------- */
+.edition-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.edition-actions select {
+  min-height: 40px; max-width: 150px; padding: 0 8px; border: 0; border-radius: 10px;
+  background: var(--fond); color: var(--texte); font: inherit; font-size: 15px; font-weight: 600;
+}
+.edition-actions button[data-retirer] { width: var(--toucher); height: var(--toucher); border-radius: 10px; color: var(--accent-texte); display: flex; align-items: center; justify-content: center; }
+.edition-actions svg { width: 20px; height: 20px; }
+.complements-ajout { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-right: 10px; }
+.complements-ajout .champ-texte { flex: 1; min-width: 150px; }
+.complements-ajout .edition-actions { padding: 0 0 10px 14px; }
+
+/* ---------- Mois : jours complets en vert ---------- */
+.cal-jour.complet { background: var(--succes); color: #FFFFFF; }
+.cal-jour.partiel { background: var(--teinte); color: var(--texte); }

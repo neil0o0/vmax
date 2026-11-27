@@ -4,4 +4,4 @@
    (les deux doivent être identiques), sinon les téléphones gardent
    l'ancienne version en mémoire.
    ========================================================= */
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';

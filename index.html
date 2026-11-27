@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/types.css">
   <link rel="stylesheet" href="css/progres.css">
   <link rel="stylesheet" href="css/ranked.css">
+  <link rel="stylesheet" href="css/supplements.css">
 
   <!-- Applique le thème avant l'affichage, pour éviter un flash de la mauvaise couleur.
        Les préférences sont rangées dans la base du téléphone ; une copie est gardée
@@ -366,11 +367,44 @@
       <p class="note">Le son retentit si VMAX est ouverte. Sur iPhone, coupe le mode silencieux pour l'entendre ; ta musique n'est pas interrompue.</p>
     </section>
 
+    <!-- E8 : Suppléments (voir js/ecrans/supplements.js) -->
     <section class="ecran" id="ecran-supplements" aria-labelledby="titre">
-      <div class="vide">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.9 9l4.3 6"/></svg>
-        <span class="vide-titre">Bientôt ici</span>
-        <span class="vide-texte">Les compléments du jour arrivent à l'étape 9.</span>
+      <div class="complements-tete">
+        <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+          <circle class="anneau-fond" cx="60" cy="60" r="52"/>
+          <circle class="anneau-complements" id="anneauComplements" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span class="complements-compte nombre" id="compteComplements" aria-label="Compléments cochés aujourd'hui">0/0</span>
+        <span class="ligne-texte">
+          <span class="ligne-titre complements-titre">Compléments du jour</span>
+          <span class="ligne-sous-titre" id="complementsMessage"></span>
+          <span class="serie-jours" id="serieComplements" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4 0-7-2.8-7-6.6 0-3.3 2.4-5.5 4-7.4.3 2 1.3 3.2 2.5 3.8C11.8 7.7 13 5 15.6 3c-.3 3 1.2 4.9 2.3 6.5 1 1.4 1.1 2.6 1.1 4.1C19 18.2 16 21 12 21z"/></svg>
+            <span id="serieComplementsTexte"></span>
+          </span>
+        </span>
+      </div>
+
+      <div id="complementsJour"></div>
+      <button class="bouton-texte" type="button" id="complementsModifier">Modifier la liste</button>
+      <div id="complementsEdition" hidden>
+        <div class="carte" id="complementsEditionListe"></div>
+        <div class="carte complements-ajout">
+          <label class="masque-visuel" for="complementsNouveau">Nom du complément</label>
+          <input class="champ-texte" id="complementsNouveau" type="text" maxlength="40" placeholder="Nouveau complément" autocomplete="off">
+          <span class="edition-actions">
+            <select id="complementsNouveauMoment" aria-label="Moment du nouveau complément">
+              <option value="matin">Matin</option><option value="seance">Avant la séance</option><option value="soir">Soir</option>
+            </select>
+            <button class="bouton" type="button" id="complementsAjouter">Ajouter</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="etiquette" id="complementsMoisTitre"></div>
+      <div class="carte calendrier">
+        <div class="cal-grille" id="complementsMois"></div>
+        <p class="cal-infos" id="complementsMoisInfos"></p>
       </div>
     </section>
 

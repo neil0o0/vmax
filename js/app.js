@@ -17,6 +17,7 @@ import { brancherTypes, afficherAccueilTypes, afficherSeanceType, titreSeanceTyp
 import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
 import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
+import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -47,7 +48,7 @@ const ECRANS = {
   progres:       { titre: 'Progrès', afficher: () => afficherProgres() },
   ranked:        { titre: 'Ranked', afficher: () => afficherRanked() },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
-  supplements: { titre: 'Suppléments' },
+  supplements:   { titre: 'Suppléments', afficher: () => afficherSupplements() },
   reglages:    { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
 };
 const ECRAN_PAR_DEFAUT = 'seance';
@@ -292,6 +293,7 @@ brancherTypes({ allerA });
 brancherResume({ allerA });
 brancherProgres();
 brancherRanked();
+brancherSupplements();
 afficherEcran(ecranDepuisAdresse());
 
 Promise.all([chargerPreferences(), afficherProfilActif()]).catch(() => {

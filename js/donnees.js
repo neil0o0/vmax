@@ -29,6 +29,7 @@ export const REGLAGES_PAR_DEFAUT = {
   exercicesPerso: [],                                  // { groupe, nom, mode: 'charge' ou 'corps' }
   exercicesMasques: [],                                // 'Groupe||Exercice'
   listeComplements: ['Créatine', 'Collagène', 'Magnésium', 'Oméga-3', 'Whey (matin)', 'Whey (soir)'],
+  momentsComplements: {},                              // { 'Créatine': 'matin' | 'seance' | 'soir' }
   difficulteRang: 'standard',                          // 'souple', 'standard' ou 'strict'
   sauvegarde: { derniere: null, rappel: true, repousseeJusqua: null },
   versionCatalogue: 0,                                 // version de la liste d'exercices déjà appliquée (voir js/exercices.js)

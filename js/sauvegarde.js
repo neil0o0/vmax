@@ -207,7 +207,9 @@ function lireNouveauFormat(c) {
     const coches = x && cochesValides(x.coches);
     if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.jour) && Object.keys(coches).length) {
       const profil = x.profil ? String(x.profil) : PROFIL_PAR_DEFAUT;
-      complements.push({ cle: profil + '|' + x.jour, profil, jour: x.jour, coches });
+      const fiche = { cle: profil + '|' + x.jour, profil, jour: x.jour, coches };
+      if (listeDeTextes(x.prevus)) fiche.prevus = listeDeTextes(x.prevus); // la liste prévue ce jour-là
+      complements.push(fiche);
     }
   });
 
