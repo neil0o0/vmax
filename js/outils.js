@@ -2,6 +2,8 @@
    VMAX : petits outils utilisés partout dans l'app
    ========================================================= */
 
+import { LOCALE, t } from './langue.js';
+
 /* ---------- Message en bas de l'écran ---------- */
 let minuterieMessage;
 export function afficherMessage(texte, duree = 2600) {
@@ -37,7 +39,7 @@ export function dateLisible(date) {
   const d = new Date(date);
   const options = { day: 'numeric', month: 'long' };
   if (d.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
-  return d.toLocaleDateString('fr-FR', options);
+  return d.toLocaleDateString(LOCALE, options);
 }
 
 // Nombre de jours entiers entre deux dates
@@ -48,24 +50,24 @@ export function joursEntre(debut, fin = new Date()) {
 // « aujourd'hui », « hier », « mardi » (cette semaine), sinon « 24 nov. »
 export function jourCourt(date) {
   const ecart = joursCalendaires(date);
-  if (ecart === 0) return "aujourd'hui";
-  if (ecart === 1) return 'hier';
+  if (ecart === 0) return t("aujourd'hui");
+  if (ecart === 1) return t('hier');
   const d = new Date(date);
-  if (ecart < 7) return d.toLocaleDateString('fr-FR', { weekday: 'long' });
+  if (ecart < 7) return d.toLocaleDateString(LOCALE, { weekday: 'long' });
   const options = { day: 'numeric', month: 'short' };
   if (d.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
-  return d.toLocaleDateString('fr-FR', options);
+  return d.toLocaleDateString(LOCALE, options);
 }
 
 // « aujourd'hui », « hier », sinon « mardi 24 nov. »
 export function jourLong(date) {
   const ecart = joursCalendaires(date);
-  if (ecart === 0) return "aujourd'hui";
-  if (ecart === 1) return 'hier';
+  if (ecart === 0) return t("aujourd'hui");
+  if (ecart === 1) return t('hier');
   const d = new Date(date);
   const options = { weekday: 'long', day: 'numeric', month: 'short' };
   if (d.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
-  return d.toLocaleDateString('fr-FR', options);
+  return d.toLocaleDateString(LOCALE, options);
 }
 
 // Nombre de jours du calendrier entre une date et aujourd'hui (0 = aujourd'hui)
@@ -78,12 +80,12 @@ function joursCalendaires(date) {
 /* ---------- Nombres ---------- */
 // 80 → « 80,0 » ; 82,25 → « 82,25 »
 export function formatPoids(kg) {
-  return kg.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  return kg.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 }
 
 // 6.5 → « 6,5 » ; 30 → « 30 »
 export function formatNombre(n, decimales = 2) {
-  return n.toLocaleString('fr-FR', { maximumFractionDigits: decimales });
+  return n.toLocaleString(LOCALE, { maximumFractionDigits: decimales });
 }
 
 // Lit un nombre tapé à la française (« 82,5 ») ; NaN si ce n'en est pas un
@@ -92,7 +94,7 @@ export function lireNombre(texte) {
   return propre === '' ? NaN : Number(propre);
 }
 
-// « 1 série », « 342 séries »
+// « 1 série », « 342 séries » (les mots sont traduits dans la langue de l'app)
 export function pluriel(nombre, mot, motPluriel = mot + 's') {
-  return nombre.toLocaleString('fr-FR') + ' ' + (nombre > 1 ? motPluriel : mot);
+  return nombre.toLocaleString(LOCALE) + ' ' + t(nombre > 1 ? motPluriel : mot);
 }

@@ -10,6 +10,7 @@
    - « Partager mon rang » : une image à envoyer
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireTout, lireReglage, ecrireReglage } from '../donnees.js';
 import { listeParGroupe, EXERCICES, cle } from '../exercices.js';
 import { decrireSerie } from '../calculs.js';
@@ -148,13 +149,14 @@ async function creerImage() {
   c.textAlign = 'center';
   c.fillStyle = '#FFFFFF';
   c.font = '800 104px Archivo, sans-serif';
-  c.fillText(nomRang(rangGlobal).toUpperCase(), 540, 980);
+  c.fillText(t(nomRang(rangGlobal)).toLocaleUpperCase(LOCALE), 540, 980);
   c.fillStyle = COULEURS[rangGlobal.niveau];
   c.font = '700 40px Archivo, sans-serif';
-  c.fillText(`RANG GLOBAL · ${nombreClasses} EXERCICE${nombreClasses > 1 ? 'S' : ''}`, 540, 1050);
+  // Le dessin n'est pas une page : ses textes sont traduits ici
+  c.fillText(t(`Rang global · ${nombreClasses} exercice${nombreClasses > 1 ? 's' : ''}`).toLocaleUpperCase(LOCALE), 540, 1050);
   c.fillStyle = 'rgba(255,255,255,0.6)';
   c.font = '600 36px Archivo, sans-serif';
-  c.fillText(`${profilNom} · ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`, 540, 1110);
+  c.fillText(`${profilNom} · ${new Date().toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}`, 540, 1110);
   c.fillStyle = '#FF3B30';
   c.font = '800 48px Archivo, sans-serif';
   c.fillText('VMAX', 540, 1260);
@@ -168,7 +170,7 @@ async function partager() {
   const fichier = await creerImage();
   const tactile = window.matchMedia('(pointer: coarse)').matches;
   if (tactile && navigator.canShare && navigator.canShare({ files: [fichier] })) {
-    try { await navigator.share({ files: [fichier], title: 'Mon rang VMAX' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [fichier], title: t('Mon rang VMAX') }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const adresse = URL.createObjectURL(fichier);
   const lien = document.createElement('a');

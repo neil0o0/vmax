@@ -9,13 +9,16 @@
    Un jour est « complet » quand tous les compléments de la liste actuelle sont cochés.
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireTout, lire, ecrire, ecrireTout, lireReglage, ecrireReglage } from '../donnees.js';
 import { afficherMessage, echapper, cleDuJour, pluriel } from '../outils.js';
 
 const $ = (id) => document.getElementById(id);
 const MOMENTS = [['matin', 'Matin'], ['seance', 'Avant la séance'], ['soir', 'Soir']];
 const CIRCONFERENCE = 2 * Math.PI * 52;
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+// Noms des mois et initiales des jours (lundi en premier), dans la langue de l'app
+const MOIS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(LOCALE, { month: 'long' }));
+const JOURS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday: 'narrow' }));
 const COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 let profil = 'p_main';
@@ -85,7 +88,7 @@ function dessinerMois(parJour) {
   const nbJours = new Date(a, m + 1, 0).getDate();
   const decalage = (new Date(a, m, 1).getDay() + 6) % 7;
   const aujourdhui = cleDuJour();
-  let cases = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span class="cal-tete" aria-hidden="true">${j}</span>`).join('');
+  let cases = JOURS.map((j) => `<span class="cal-tete" aria-hidden="true">${j}</span>`).join('');
   for (let i = 0; i < decalage; i++) cases += '<span class="cal-jour hors-mois" aria-hidden="true"></span>';
   let complets = 0;
   for (let j = 1; j <= nbJours; j++) {

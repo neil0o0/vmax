@@ -8,6 +8,7 @@
                               les séries du jour
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireTout, ecrire, supprimer, lireReglage, protegerDonnees } from '../donnees.js';
 import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
@@ -202,7 +203,7 @@ function afficherSeriesDuJour(toutes, mode) {
   const duJour = toutes.filter(estAujourdhui);
   $('blocAujourdhui').hidden = !duJour.length;
   $('seriesDuJour').innerHTML = duJour.map((s, i) => {
-    const heure = new Date(s.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const heure = new Date(s.date).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
     return `<div class="ligne">
       <span class="ligne-texte"><span class="ligne-titre nombre">${echapper(decrireSerie(s, mode))}</span><span class="ligne-sous-titre nombre">Série ${duJour.length - i} · ${heure}</span></span>
       <button class="lien-supprimer" type="button" data-supprimer="${echapper(s.id)}" aria-label="Supprimer la série ${duJour.length - i}">Supprimer</button>
@@ -220,7 +221,7 @@ function mettreAJourDirect() {
 
   const essai = { poids: selecteurs.poids.valeur, reps: selecteurs.reps.valeur };
   const bat = note(essai, mode) > note(record, mode) + 1e-9;
-  const un = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const un = (n) => n.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   let titre;
   let detail;
   if (mode === 'corps') {

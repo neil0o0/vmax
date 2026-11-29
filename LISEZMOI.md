@@ -18,6 +18,10 @@ Les données de chaque personne restent sur son propre téléphone.
 | Les standards de force (référence des rangs) | `js/standards.js` |
 | Les paliers et le calcul des rangs | `js/rangs.js` |
 | Les images des rangs | `images/rangs/` |
+| Une traduction (anglais, néerlandais, italien, turc) | `js/traductions.js`, une ligne par texte |
+| La liste des langues proposées dans Réglages | `js/langue.js`, la liste `LANGUES` |
+| Le logo (forme) | `index.html`, dans la barre du haut ; copie dans `icones/logo.svg` |
+| Les icônes de l'écran d'accueil | `icones/` |
 
 ## Tester sur l'ordinateur
 

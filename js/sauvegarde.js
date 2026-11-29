@@ -8,6 +8,7 @@
    5. Ce qu'on voit à l'écran (fenêtre d'import, carte de rappel)
    ========================================================= */
 
+import { t } from './langue.js';
 import {
   lireTout, ecrireEnUneFois, ecrireReglage, lireReglage, lireTousLesReglages,
   protegerDonnees, numeroModification, PROFIL_PAR_DEFAUT, REGLAGES_PAR_DEFAUT,
@@ -475,7 +476,8 @@ function remplirApercu(analyse, comparaison, profilsActuels) {
   if (comparaison.dejaLa) notes.push(`${pluriel(comparaison.dejaLa, 'série est', 'séries sont')} déjà sur ce téléphone.`);
   if (comparaison.appVide && Object.keys(analyse.reglages).length) notes.push('Tes réglages (profils, minuteur, exercices, compléments) sont aussi repris.');
   if (analyse.abimees) notes.push(`${pluriel(analyse.abimees, 'ligne abîmée sera ignorée', 'lignes abîmées seront ignorées')}.`);
-  document.getElementById('importNote').textContent = notes.join(' ');
+  // Plusieurs phrases dans un seul texte : chacune est traduite à part
+  document.getElementById('importNote').textContent = notes.map(t).join(' ');
 
   document.getElementById('importValider').disabled =
     comparaison.nouvelles === 0 && !analyse.complements.length && !Object.keys(analyse.reglages).length;

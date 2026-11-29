@@ -12,13 +12,16 @@
    - Calendrier de régularité : tes jours d'entraînement du mois
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireTout, lireReglage, ecrire, supprimer } from '../donnees.js';
 import { trouverExercice, GROUPES, cle } from '../exercices.js';
 import { meilleure, forceEstimee, decrireSerie } from '../calculs.js';
 import { afficherMessage, echapper, cleDuJour, jourLong, formatPoids, formatNombre, lireNombre, pluriel } from '../outils.js';
 
 const $ = (id) => document.getElementById(id);
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+// Noms des mois et initiales des jours (lundi en premier), dans la langue de l'app
+const MOIS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(LOCALE, { month: 'long' }));
+const JOURS = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE, { weekday: 'narrow' }));
 
 /* Les courbes possibles selon le type d'exercice */
 const COURBES = {
@@ -241,7 +244,7 @@ function dessinerGraphique(points, mode, tout) {
     const t = debut + part * (fin - debut);
     const d = new Date(t);
     const bord = part === 0 || part === 1;
-    const texte = bord ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : String(d.getDate());
+    const texte = bord ? d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) : String(d.getDate());
     const ancre = part === 0 ? 'start' : part === 1 ? 'end' : 'middle';
     return fin === debut && !bord ? '' : `<text class="axe" x="${(GAUCHE + part * largeur).toFixed(1)}" y="${H - 8}" text-anchor="${ancre}">${texte}</text>`;
   }).join('');
@@ -249,7 +252,7 @@ function dessinerGraphique(points, mode, tout) {
   const courbe = (COURBES[mode] || COURBES.charge).find(([id]) => id === choix.courbe)[1];
   const premier = points[0];
   // « le mardi 3 nov. », mais « aujourd'hui » et « hier » sans « le »
-  const leJour = (jour) => { const j = jourLong(jour + 'T12:00:00'); return j === "aujourd'hui" || j === 'hier' ? j : 'le ' + j; };
+  const leJour = (jour) => { const j = jourLong(jour + 'T12:00:00'); return j === t("aujourd'hui") || j === t('hier') ? j : 'le ' + j; };
   const resume = `${courbe} de ta meilleure série par séance : ${points.length} séance${points.length > 1 ? 's' : ''}, de ${texteValeur(premier.valeur, choix.courbe)} ${leJour(premier.jour)} à ${texteValeur(valeurs[dernier], choix.courbe)} ${leJour(points[dernier].jour)}`;
   $('progresGraphique').innerHTML = `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="${echapper(resume)}">${grille}${aire}<path class="trait-courbe" d="${ligne}"/>${ronds}${etiquette}${dates}${zones}</svg>`;
 }
@@ -260,7 +263,7 @@ function dessinerListeSeries(series, mode) {
   const visibles = toutesLesSeriesVisibles ? recentes : recentes.slice(0, 8);
   $('progresBlocSeries').hidden = !recentes.length;
   $('progresSeries').innerHTML = visibles.map((s) => {
-    const heure = new Date(s.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const heure = new Date(s.date).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
     return `<div class="ligne">
       <span class="ligne-texte"><span class="ligne-titre nombre">${echapper(decrireSerie(s, mode))}</span><span class="ligne-sous-titre">${echapper(jourLong(s.date))} · ${heure}</span></span>
       <button class="lien-supprimer" type="button" data-supprimer="${echapper(s.id)}">Supprimer</button>
@@ -321,7 +324,7 @@ function dessinerCalendrier() {
   const joursEntraines = new Set(mesSeries.filter((s) => cleDuJour(s.date).slice(0, 7) === mois).map((s) => cleDuJour(s.date)));
   const aujourdhui = cleDuJour();
 
-  let cases = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((j) => `<span class="cal-tete" aria-hidden="true">${j}</span>`).join('');
+  let cases = JOURS.map((j) => `<span class="cal-tete" aria-hidden="true">${j}</span>`).join('');
   for (let i = 0; i < decalage; i++) cases += '<span class="cal-jour hors-mois" aria-hidden="true"></span>';
   for (let j = 1; j <= nbJours; j++) {
     const cleJour = `${mois}-${String(j).padStart(2, '0')}`;

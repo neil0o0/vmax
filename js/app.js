@@ -6,6 +6,7 @@
    - installation hors connexion (service worker)
    ========================================================= */
 
+import { LANGUES, LANGUE, LOCALE, t } from './langue.js';
 import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donneesProtegees } from './donnees.js';
 import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
 import { afficherMessage, dateLisible } from './outils.js';
@@ -60,7 +61,8 @@ const ECRAN_PAR_DEFAUT = 'seance';
    Une copie est gardée dans le petit stockage du navigateur : c'est la seule
    que index.html peut lire instantanément, avant l'affichage. */
 const CLE_COPIE = 'vmax_preferences';
-const PREFERENCES_DE_DEPART = { theme: 'rouge', themeAuto: true };
+// langue : absente tant que la personne n'en a pas choisi (l'app suit alors le téléphone, voir js/langue.js)
+const PREFERENCES_DE_DEPART = { theme: 'rouge', themeAuto: true, logoTheme: true };
 
 function lireCopie() {
   try {
@@ -102,6 +104,8 @@ function appliquerTheme() {
   document.documentElement.setAttribute('data-theme', theme.id);
   // Couleur de la barre d'état du téléphone
   document.querySelector('meta[name="theme-color"]').setAttribute('content', theme.fond);
+  // Logo : couleur du thème, ou rouge-orange d'origine
+  document.documentElement.classList.toggle('logo-theme', preferences.logoTheme !== false);
   afficherPastilles();
 }
 
@@ -114,6 +118,7 @@ function afficherPastilles() {
       ${t.nom}
     </button>`).join('');
   document.getElementById('themeAuto').checked = preferences.themeAuto;
+  document.getElementById('logoTheme').checked = preferences.logoTheme !== false;
 }
 
 document.getElementById('pastilles').addEventListener('click', (e) => {
@@ -136,7 +141,34 @@ document.getElementById('themeAuto').addEventListener('change', (e) => {
   appliquerTheme();
 });
 
+document.getElementById('logoTheme').addEventListener('change', (e) => {
+  preferences.logoTheme = e.target.checked;
+  enregistrerPreferences();
+  appliquerTheme();
+});
+
 modeSombre.addEventListener('change', appliquerTheme);
+
+/* ---------- Langue ----------
+   Les noms des langues restent écrits dans leur propre langue.
+   Changer de langue recharge l'app, pour que tout l'écran suive. */
+const COCHE = '<svg class="coche-profil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function afficherLangues() {
+  document.getElementById('listeLangues').innerHTML = LANGUES.map((l) => `
+    <button class="ligne" type="button" role="radio" aria-checked="${l.id === LANGUE}" data-langue="${l.id}" lang="${l.id}">
+      <span class="ligne-titre">${l.nom}</span>${l.id === LANGUE ? COCHE : ''}
+    </button>`).join('');
+}
+
+document.getElementById('listeLangues').addEventListener('click', async (e) => {
+  const bouton = e.target.closest('[data-langue]');
+  if (!bouton || bouton.dataset.langue === LANGUE) return;
+  preferences.langue = bouton.dataset.langue;
+  ecrireCopie();
+  // On attend l'écriture dans la base avant de recharger, sinon l'ancienne langue reviendrait
+  try { await ecrireReglage('preferences', preferences); } catch (err) { /* la copie suffit pour recharger */ }
+  location.reload();
+});
 
 /* ---------- Profil actif (bouton rond en haut) ---------- */
 async function afficherProfilActif() {
@@ -156,7 +188,7 @@ async function afficherReglagesDonnees() {
     ? `Dernière sauvegarde : ${dateLisible(reglages.sauvegarde.derniere)}.`
     : "Aucune sauvegarde pour l'instant.";
 
-  document.getElementById('nombreSeries').textContent = nombreSeries.toLocaleString('fr-FR');
+  document.getElementById('nombreSeries').textContent = nombreSeries.toLocaleString(LOCALE);
   document.getElementById('listeProfils').textContent = reglages.profils.map(p => p.nom).join(', ');
   const perso = reglages.exercicesPerso.length;
   document.getElementById('nombreExercices').textContent = EXERCICES.length + (perso ? ` + ${perso} perso` : '');
@@ -208,7 +240,7 @@ function afficherEcran(nom) {
   document.title = nom === ECRAN_PAR_DEFAUT ? 'VMAX' : `${titre} · VMAX`;
 
   // Bouton retour à la place de la date
-  document.getElementById('date').hidden = !!ecran.retour;
+  document.getElementById('marque').hidden = !!ecran.retour;
   document.getElementById('boutonRetour').hidden = !ecran.retour;
   if (ecran.retour) document.getElementById('retourTexte').textContent = ecran.retour().texte;
 
@@ -260,7 +292,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 /* ---------- Date du jour ---------- */
-const aujourdhui = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const aujourdhui = new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 document.getElementById('date').textContent = aujourdhui.charAt(0).toUpperCase() + aujourdhui.slice(1);
 
 /* ---------- Hors connexion et mises à jour ---------- */
@@ -287,6 +319,7 @@ if ('serviceWorker' in navigator) {
 
 /* ---------- Démarrage ---------- */
 document.getElementById('version').textContent = VERSION;
+afficherLangues();
 appliquerTheme();
 brancherSauvegarde();
 brancherSeance({ allerA });

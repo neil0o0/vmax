@@ -5,6 +5,7 @@
    (La montée de rang s'ajoutera à l'étape 8, avec l'écran Ranked.)
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireReglage } from '../donnees.js';
 import { decrireSerie, forceEstimee, formatDuree } from '../calculs.js';
 import { afficherMessage, echapper, pluriel } from '../outils.js';
@@ -30,11 +31,11 @@ export async function afficherResume() {
   if (!resume) { allerA('seance'); return; }
   const r = resume;
 
-  const jour = new Date(r.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const jour = new Date(r.date).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
   $('resumeQuand').textContent = (r.nom ? `${r.nom} · ` : '') + jour;
   $('resumeDuree').textContent = formatDuree(r.duree);
   $('resumeSeries').textContent = String(r.nombreSeries);
-  $('resumeTotal').textContent = `${Math.round(r.total).toLocaleString('fr-FR')} kg`;
+  $('resumeTotal').textContent = `${Math.round(r.total).toLocaleString(LOCALE)} kg`;
   $('resumeRecords').textContent = String(r.records.length);
 
   // Montées de rang
@@ -47,7 +48,7 @@ export async function afficherResume() {
   // Records battus
   $('resumeBlocRecords').hidden = !r.records.length;
   $('resumeListeRecords').innerHTML = r.records.map((x) => {
-    const un = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const un = (n) => n.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const detail = x.mode === 'corps'
       ? `+${x.serie.reps - x.ancien.reps} rep${x.serie.reps - x.ancien.reps > 1 ? 's' : ''}`
       : `Force estimée ${un(forceEstimee(x.serie.poids, x.serie.reps))} kg`;

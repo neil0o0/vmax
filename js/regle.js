@@ -10,6 +10,7 @@
    ========================================================= */
 
 import { lireNombre } from './outils.js';
+import { LOCALE } from './langue.js';
 
 const MOINS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -62,7 +63,7 @@ export function creerSelecteur({ conteneur, nom, unite, min, max, pas, largeur, 
 
   function arrondir(v) { return Math.round(v * 100) / 100; }
   function borner(v) { return Math.min(max, Math.max(min, v)); }
-  function texte(v) { return v.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: Math.max(decimales, 2) }); }
+  function texte(v) { return v.toLocaleString(LOCALE, { minimumFractionDigits: decimales, maximumFractionDigits: Math.max(decimales, 2) }); }
 
   // Le champ prend la largeur de son texte, pour que l'unité reste collée au chiffre
   function ajusterLargeur() { chiffre.style.width = (Math.max(1, chiffre.value.length) + 0.3) + 'ch'; }
@@ -150,7 +151,7 @@ export function creerChamp({ conteneur, nom, unite, min, max, pas, decimales = 0
   let valeur = min;
 
   const arrondir = (v) => Math.round(v * 100) / 100;
-  const texte = (v) => v.toLocaleString('fr-FR', { maximumFractionDigits: Math.max(decimales, 2) });
+  const texte = (v) => v.toLocaleString(LOCALE, { maximumFractionDigits: Math.max(decimales, 2) });
   function definir(v) {
     if (Number.isFinite(v)) {
       valeur = arrondir(Math.min(max, Math.max(min, v)));

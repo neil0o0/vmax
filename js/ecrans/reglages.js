@@ -9,6 +9,7 @@
    js/ecrans/minuteur.js et js/sauvegarde.js.
    ========================================================= */
 
+import { LOCALE, t } from '../langue.js';
 import { lireTout, lireReglage, ecrireReglage, ecrireEnUneFois, supprimerTout } from '../donnees.js';
 import { listeParGroupe, EXERCICES, GROUPES, cle } from '../exercices.js';
 import { afficherMessage, echapper, lireNombre, formatNombre, pluriel } from '../outils.js';
@@ -130,7 +131,8 @@ export async function afficherExercices() {
 async function renommerExercice(k, nouveauNom) {
   const [groupe, ancien] = k.split('||');
   nouveauNom = nouveauNom.trim();
-  if (!nouveauNom || nouveauNom === ancien) return;
+  // Le champ montre le nom traduit : s'il n'a pas changé, il n'y a rien à faire
+  if (!nouveauNom || nouveauNom === ancien || nouveauNom === t(ancien)) return;
   const [perso, masques, series, types, objectifs] = await Promise.all([
     lireReglage('exercicesPerso'), lireReglage('exercicesMasques'), lireTout('series'), lireTout('seancesTypes'), lireTout('objectifs'),
   ]);

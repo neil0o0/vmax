@@ -47,6 +47,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .barre-haut.defile { border-bottom-color: var(--separateur); }
 .barre-haut-ligne { display: flex; align-items: center; justify-content: space-between; min-height: var(--toucher); }
 .date { font-size: 14px; color: var(--texte-2); }
+/* Logo VMAX à gauche de la date : rouge-orange d'origine, ou couleur du thème (réglage « Logo aux couleurs du thème ») */
+.marque { display: flex; align-items: center; gap: 8px; }
+.marque[hidden] { display: none; }
+.logo { width: 26px; height: 26px; flex-shrink: 0; }
+.logo path { fill: url(#logoDegrade); }
+.logo-theme .logo path { fill: var(--accent); }
+/* Page cachée le temps de la traduire (voir index.html et js/langue.js) */
+html.traduction body { visibility: hidden; }
 .actions { display: flex; gap: 8px; }
 .avatar, .bouton-rond {
   width: var(--toucher); height: var(--toucher); border-radius: 50%;
