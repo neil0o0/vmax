@@ -454,8 +454,44 @@
       </div>
     </section>
 
+    <!-- Premium : essai de 7 jours, code promo, paiement (voir js/premium.js) -->
+    <section class="ecran" id="ecran-premium" aria-labelledby="titre">
+      <div class="carte premium-carte">
+        <p class="premium-gros"><b>7 jours gratuits</b>, puis <b>4,99 € par mois</b></p>
+        <p class="note">Aucune carte demandée pour l'essai.</p>
+        <ul class="premium-liste">
+          <li>Suivi de compléments : matin, avant la séance, soir, avec calendrier</li>
+          <li>Tous les thèmes de couleur</li>
+        </ul>
+        <p class="note">Gratuit pour toujours : séances, saisie, progrès, minuteur et rangs.</p>
+      </div>
+      <p class="premium-etat" id="premiumEtat" aria-live="polite"></p>
+      <button class="bouton bouton-principal" type="button" id="premiumEssai">Démarrer l'essai gratuit de 7 jours</button>
+
+      <div class="etiquette"><label for="premiumCode">Code promo</label></div>
+      <div class="carte complements-ajout">
+        <input class="champ-texte" id="premiumCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VMAX-XXXX-XXXX">
+        <span class="edition-actions"><button class="bouton" type="button" id="premiumCodeOk">Valider</button></span>
+      </div>
+
+      <div class="etiquette">Paiement</div>
+      <div class="carte">
+        <div class="ligne"><span class="ligne-titre">VMAX Premium, par mois</span><span class="ligne-valeur nombre" id="premiumPrixLigne">4,99 €</span></div>
+      </div>
+      <button class="bouton bouton-secondaire bouton-large" type="button" id="premiumPayer">Payer par abonnement</button>
+      <p class="note">Le paiement passe par un site sécurisé d'un prestataire : tu ne tapes jamais ta carte dans VMAX.</p>
+    </section>
+
     <section class="ecran" id="ecran-reglages" aria-labelledby="titre">
-      <!-- Profils, Toi, Contenu : voir js/ecrans/reglages.js -->
+      <!-- Premium, Profils, Toi, Contenu : voir js/premium.js et js/ecrans/reglages.js -->
+      <div class="etiquette">Premium</div>
+      <div class="carte">
+        <button class="ligne" type="button" id="ouvrirPremium">
+          <span class="ligne-titre">VMAX Premium</span>
+          <span class="ligne-valeur" id="premiumStatut"></span>
+        </button>
+      </div>
+
       <div class="etiquette etiquette-action"><span>Profils</span><button class="lien-modifier" type="button" id="profilsModifier">Modifier</button></div>
       <div class="carte" id="listeProfilsReglages" role="radiogroup" aria-label="Profil actif"></div>
       <div class="carte complements-ajout" id="ajoutProfil" hidden>

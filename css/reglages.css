@@ -21,3 +21,9 @@
 .actions-gestion button { min-height: var(--toucher); font-size: 14px; }
 .champ-renommer { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--fond); }
 #ecran-exercices .champ-texte + .champ-texte, #ajoutNouveauGroupe { border-top: 1px solid var(--separateur); }
+
+/* ---------- Premium (écran #premium, voir js/premium.js) ---------- */
+.premium-carte { padding: 16px; }
+.premium-gros { font-size: 20px; line-height: 1.3; }
+.premium-liste { margin: 10px 0 8px 18px; padding: 0; line-height: 1.5; }
+.premium-etat { margin: 12px var(--marge); color: var(--texte-2); }

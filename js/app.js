@@ -19,6 +19,7 @@ import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
 import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
 import { RANGS_ACTIFS } from './rangs.js';
+import { estPremium, statutCourt, brancherPremium, afficherPremium, ECRANS_PREMIUM, THEMES_GRATUITS } from './premium.js';
 import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
 import { brancherReglages, afficherReglagesComplets, afficherExercices } from './ecrans/reglages.js';
 
@@ -52,6 +53,7 @@ const ECRANS = {
   ranked:        { titre: 'Ranked', afficher: () => afficherRanked() },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
   supplements:   { titre: 'Suppléments', afficher: () => afficherSupplements() },
+  premium:       { titre: 'Premium', retour: () => ({ texte: 'Réglages', ecran: 'reglages' }), afficher: () => afficherPremium() },
   reglages:      { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesComplets(), afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
   exercices:     { titre: 'Exercices', retour: () => ({ texte: 'Réglages', ecran: 'reglages' }), afficher: () => afficherExercices() },
 };
@@ -96,7 +98,9 @@ const modeSombre = window.matchMedia('(prefers-color-scheme: dark)');
 
 /* ---------- Thème ---------- */
 function themeEffectif() {
-  return (preferences.themeAuto && modeSombre.matches) ? 'nuit' : preferences.theme;
+  if (preferences.themeAuto && modeSombre.matches) return 'nuit';
+  // Un thème Premium n'est affiché que pendant l'essai ou avec un code
+  return (THEMES_GRATUITS.includes(preferences.theme) || estPremium()) ? preferences.theme : 'rouge';
 }
 
 function appliquerTheme() {
@@ -125,6 +129,7 @@ function afficherPastilles() {
 document.getElementById('pastilles').addEventListener('click', (e) => {
   const bouton = e.target.closest('[data-theme-id]');
   if (!bouton) return;
+  if (!THEMES_GRATUITS.includes(bouton.dataset.themeId) && !estPremium()) { allerA('premium'); return; }
   preferences.theme = bouton.dataset.themeId;
   enregistrerPreferences();
   appliquerTheme();
@@ -214,6 +219,7 @@ document.getElementById('rappelActif').addEventListener('change', async (e) => {
 function ecranDepuisAdresse() {
   const nom = location.hash.replace('#', '');
   if (nom === 'ranked' && !RANGS_ACTIFS) return ECRAN_PAR_DEFAUT; // rangs coupés : l'ancienne adresse #ranked ramène à Séance
+  if (ECRANS_PREMIUM.includes(nom) && !estPremium()) return 'premium'; // écran réservé : on montre l'offre Premium
   return ECRANS[nom] ? nom : ECRAN_PAR_DEFAUT;
 }
 
@@ -327,6 +333,10 @@ if ('serviceWorker' in navigator) {
 
 /* ---------- Démarrage ---------- */
 document.getElementById('version').textContent = VERSION;
+document.getElementById('premiumStatut').textContent = statutCourt();
+document.getElementById('ouvrirPremium').addEventListener('click', () => allerA('premium'));
+// Après un essai ou un code : on réaffiche l'écran demandé (et le thème)
+brancherPremium({ apres: () => { appliquerTheme(); document.getElementById('premiumStatut').textContent = statutCourt(); afficherEcran(ecranDepuisAdresse()); } });
 afficherLangues();
 appliquerTheme();
 brancherSauvegarde();
