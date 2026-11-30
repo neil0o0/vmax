@@ -19,7 +19,7 @@ import { lireReglage } from './donnees.js';
    aucun rang calculé). Ils sont coupés le temps d'obtenir une licence écrite de Strength Level
    (voir founder/competitors.md). Les tableaux de force ont été retirés de js/standards.js :
    remettre true ne suffit pas, il faut aussi des standards que tu as le droit d'utiliser. */
-export const RANGS_ACTIFS = false;
+export const RANGS_ACTIFS = true;
 
 export const PALIERS = [5, 10, 16, 23, 31, 39, 47, 55, 63, 71, 78, 85, 90, 94, 97];
 export const NIVEAUX = ['Bronze', 'Silver', 'Gold', 'Platinium', 'Diamond'];
