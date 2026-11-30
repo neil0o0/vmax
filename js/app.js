@@ -18,6 +18,7 @@ import { brancherTypes, afficherAccueilTypes, afficherSeanceType, titreSeanceTyp
 import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
 import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
+import { RANGS_ACTIFS } from './rangs.js';
 import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
 import { brancherReglages, afficherReglagesComplets, afficherExercices } from './ecrans/reglages.js';
 
@@ -212,7 +213,14 @@ document.getElementById('rappelActif').addEventListener('change', async (e) => {
 /* ---------- Navigation ---------- */
 function ecranDepuisAdresse() {
   const nom = location.hash.replace('#', '');
+  if (nom === 'ranked' && !RANGS_ACTIFS) return ECRAN_PAR_DEFAUT; // rangs coupés : l'ancienne adresse #ranked ramène à Séance
   return ECRANS[nom] ? nom : ECRAN_PAR_DEFAUT;
+}
+
+// Rangs coupés : l'onglet Ranked et les réglages qui ne servent qu'aux rangs disparaissent
+if (!RANGS_ACTIFS) {
+  document.querySelector('.onglet[data-ecran="ranked"]').hidden = true;
+  document.getElementById('blocToi').hidden = true;
 }
 
 let ecranAffiche = null;

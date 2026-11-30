@@ -1,7 +1,7 @@
 {
   "name": "VMAX",
   "short_name": "VMAX",
-  "description": "Ton carnet de musculation : séries, progrès, rangs, minuteur et compléments.",
+  "description": "Ton carnet de musculation : séries, progrès, minuteur et compléments.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
