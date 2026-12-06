@@ -24,6 +24,8 @@ export const RANGS_ACTIFS = true;
 export const PALIERS = [5, 10, 16, 23, 31, 39, 47, 55, 63, 71, 78, 85, 90, 94, 97];
 export const NIVEAUX = ['Bronze', 'Silver', 'Gold', 'Platinium', 'Diamond'];
 export const DIFFICULTES = { souple: 0.8, standard: 1, strict: 1.3 };
+// parCote : le poids noté est celui d'un seul côté ; charge réelle = 2 × poids noté + la barre
+export const POIDS_BARRE = 11;
 export const PROFIL_FORCE_PAR_DEFAUT = { poidsCorps: 80, sexe: 'h' };
 
 // Les images des rangs (découpées dans l'image choisie le 27 nov. 2026)
@@ -69,7 +71,8 @@ export function referenceDe(cleExercice, profilForce, difficulte, exercicePerso)
   const multiple = DIFFICULTES[difficulte] || 1;
   if (ref.fixe) return { valeur: ref.fixe * multiple, reps: false };
   const { poidsCorps, sexe } = { ...PROFIL_FORCE_PAR_DEFAUT, ...profilForce };
-  return { valeur: niveauElite(ref.standard, poidsCorps, sexe) * multiple, reps: !!STANDARDS[ref.standard].reps };
+  const parCote = !!(REFERENCES[cleExercice] && REFERENCES[cleExercice].parCote);
+  return { valeur: niveauElite(ref.standard, poidsCorps, sexe) * multiple, reps: !!STANDARDS[ref.standard].reps, parCote };
 }
 
 // Reps « sans lest » équivalentes : même force estimée avec seulement le poids du corps
@@ -79,7 +82,8 @@ export function repsEquivalentes(serie, poidsCorps) {
 }
 
 export function scoreDe(serie, reference, poidsCorps) {
-  return reference.reps ? repsEquivalentes(serie, poidsCorps) : forceEstimee(serie.poids, serie.reps);
+  if (reference.reps) return repsEquivalentes(serie, poidsCorps);
+  return forceEstimee(reference.parCote ? serie.poids * 2 + POIDS_BARRE : serie.poids, serie.reps);
 }
 
 /* ---------- Classement d'un exercice ----------
@@ -110,7 +114,9 @@ function ceQuilManque(rang, meilleure, reference, poidsCorps) {
     return `+${manque} rep${manque > 1 ? 's' : ''} ${pour}`;
   }
   // Même nombre de reps, poids à atteindre arrondi au demi-kilo supérieur
-  const poids = Math.ceil((cible / (1 + meilleure.reps / 30)) * 2 - 1e-9) / 2;
+  let total = cible / (1 + meilleure.reps / 30);
+  if (reference.parCote) total = (total - POIDS_BARRE) / 2; // ramené au poids par côté, comme il est noté
+  const poids = Math.ceil(total * 2 - 1e-9) / 2;
   const ecart = Math.max(0.5, poids - meilleure.poids);
   return `+${formatNombre(ecart, 1)} kg × ${meilleure.reps} ${pour}`;
 }

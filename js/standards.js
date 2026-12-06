@@ -65,7 +65,7 @@ export const STANDARDS = {
 export const REFERENCES = {
   'Pecs||Développé couché barre': { standard: 'bench-press' },
   'Pecs||Développé couché haltères': { standard: 'dumbbell-bench-press' },
-  'Pecs||Développé incliné smith': { standard: 'smith-machine-bench-press', proche: 'développé couché à la Smith (à plat)' },
+  'Pecs||Développé incliné smith': { parCote: true, standard: 'smith-machine-bench-press', proche: 'développé couché à la Smith (à plat)' },
   'Pecs||Développé incliné haltères': { standard: 'incline-dumbbell-bench-press' },
   'Pecs||Machine pecs convergente': { standard: 'chest-press', proche: 'chest press (machine)' },
   'Pecs||Écarté poulie basse': { standard: 'cable-fly' },
@@ -80,7 +80,7 @@ export const REFERENCES = {
   'Dos||Tirage Neil': { standard: 'machine-row', proche: 'rowing à la machine' },
   'Dos||Tractions': { standard: 'pull-ups' },
   'Dos||Rowing haltères': { standard: 'dumbbell-row' },
-  'Dos||Rowing barre': { standard: 'bent-over-row' },
+  'Dos||Rowing barre': { parCote: true, standard: 'bent-over-row' },
   'Dos||Lombaires': { fixe: 110 },
   'Dos||Pull over': { fixe: 100 },
   'Dos||Trapèzes': { standard: 'dumbbell-shrug' },
