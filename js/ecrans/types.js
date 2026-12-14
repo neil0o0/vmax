@@ -17,6 +17,7 @@ import {
   enregistrerSeanceType, supprimerSeanceType, terminerSeance,
 } from '../seances.js';
 import { ouvrirExercice } from './seance.js';
+import { PROGRAMMES } from '../programmes.js';
 import { montrerResume } from './resume.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,6 +72,15 @@ export async function afficherAccueilTypes() {
       <button class="type-demarrer" type="button" data-demarrer="${echapper(t.id)}">${active ? 'Reprendre' : 'Démarrer'}</button>
     </div>`;
   }).join('') + `<button class="type-nouveau" type="button" id="typeNouveau"><span aria-hidden="true">+</span>Nouvelle séance type</button>`;
+
+  // Programmes tout faits : « Ajouté » quand toutes leurs séances sont déjà dans les séances types
+  $('listeProgrammes').innerHTML = PROGRAMMES.map((p) => {
+    const ajoute = p.seances.every((s) => types.some((t) => t.nom === s.nom));
+    return `<div class="ligne programme-ligne">
+      <span class="ligne-texte"><span class="ligne-titre">${echapper(p.nom)}</span><span class="ligne-sous-titre">${echapper(p.detail)}</span></span>
+      <button class="mini-bouton" type="button" data-programme="${echapper(p.id)}"${ajoute ? ' disabled' : ''}>${ajoute ? 'Ajouté' : 'Ajouter'}</button>
+    </div>`;
+  }).join('');
 }
 
 /* =========================================================
@@ -225,6 +235,23 @@ export function brancherTypes(navigation) {
     await chargerBase();
     if (seance && seance.typeId) allerA('seance-type');
     else terminer();
+  });
+
+  // Programmes tout faits : ajoute les séances types qui manquent (même nom = déjà là)
+  $('listeProgrammes').addEventListener('click', async (e) => {
+    const bouton = e.target.closest('[data-programme]');
+    if (!bouton || bouton.disabled) return;
+    const programme = PROGRAMMES.find((p) => p.id === bouton.dataset.programme);
+    if (!programme) return;
+    bouton.disabled = true;
+    await chargerBase();
+    const manquantes = programme.seances.filter((s) => !types.some((t) => t.nom === s.nom));
+    for (const s of manquantes) {
+      await enregistrerSeanceType({ profil, nom: s.nom, exercices: s.exercices });
+      await new Promise((r) => setTimeout(r, 2)); // dates de création différentes : les séances restent dans l'ordre
+    }
+    afficherMessage(`Programme ajouté : ${pluriel(manquantes.length, 'séance type', 'séances types')}`);
+    await afficherAccueilTypes();
   });
 
   // Cartes des séances types
