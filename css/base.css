@@ -202,3 +202,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* App payante sans code d'accès : seul l'écran du code est visible (voir js/premium.js, ACCES_TOTAL) */
+.verrouille .onglets,
+.verrouille .actions { display: none; }
