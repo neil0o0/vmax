@@ -40,6 +40,11 @@
 }
 .type-nouveau span { font-size: 28px; line-height: 1; font-weight: 600; }
 
+/* ---------- Programmes tout faits ---------- */
+.programme-ligne { gap: 12px; }
+.programme-ligne .ligne-sous-titre { white-space: normal; }
+.programme-ligne .mini-bouton:disabled { background: var(--carte); color: var(--texte-2); }
+
 /* ---------- Conseil « Essaie +2,5 kg » ---------- */
 .conseil {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--toucher);
