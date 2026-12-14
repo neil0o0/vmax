@@ -334,6 +334,21 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+/* ---------- Sections repliables (écran Séance) ----------
+   Chaque <details class="repliable" data-section="…"> garde son état ouvert/fermé
+   dans le petit stockage du navigateur. */
+const CLE_SECTIONS = 'vmax_sections';
+function lireSections() {
+  try { return JSON.parse(localStorage.getItem(CLE_SECTIONS) || '{}'); } catch (e) { return {}; }
+}
+document.querySelectorAll('details.repliable').forEach((d) => {
+  const etat = lireSections()[d.dataset.section];
+  if (typeof etat === 'boolean') d.open = etat;
+  d.addEventListener('toggle', () => {
+    try { localStorage.setItem(CLE_SECTIONS, JSON.stringify({ ...lireSections(), [d.dataset.section]: d.open })); } catch (e) { /* stockage indisponible */ }
+  });
+});
+
 /* ---------- Démarrage ---------- */
 document.getElementById('version').textContent = VERSION;
 document.getElementById('premiumStatut').textContent = statutCourt();

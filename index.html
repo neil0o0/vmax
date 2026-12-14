@@ -104,17 +104,24 @@
         </span>
         <button class="bouton" type="button" id="seanceActiveBouton">Reprendre</button>
       </div>
-      <div class="etiquette">Tes séances types</div>
-      <div class="types" id="listeTypes"></div>
+      <!-- Sections repliables : la flèche ouvre ou ferme, l'état est gardé (voir js/app.js, « Sections repliables ») -->
+      <details class="repliable" data-section="types" open>
+        <summary class="etiquette"><span>Tes séances types</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="types" id="listeTypes"></div>
+      </details>
       <!-- Programmes tout faits : un toucher ajoute toutes leurs séances types (voir js/programmes.js) -->
-      <div class="etiquette">Programmes tout faits</div>
-      <div class="carte" id="listeProgrammes"></div>
+      <details class="repliable" data-section="programmes">
+        <summary class="etiquette"><span>Programmes tout faits</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="carte" id="listeProgrammes"></div>
+      </details>
 
       <!-- E1 : choisir un exercice (voir js/ecrans/seance.js) -->
-      <div class="etiquette" id="etiquetteGroupes">Groupe musculaire</div>
-      <div class="groupes" id="listeGroupes" role="group" aria-labelledby="etiquetteGroupes"></div>
-      <div class="etiquette" id="titreGroupe"></div>
-      <div class="carte" id="listeExercices"></div>
+      <details class="repliable" data-section="exercices" open>
+        <summary class="etiquette"><span id="etiquetteGroupes">Groupe musculaire</span><svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="groupes" id="listeGroupes" role="group" aria-labelledby="etiquetteGroupes"></div>
+        <div class="etiquette" id="titreGroupe"></div>
+        <div class="carte" id="listeExercices"></div>
+      </details>
     </section>
 
     <!-- E2 : saisir une série (voir js/ecrans/seance.js) -->
