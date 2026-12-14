@@ -22,7 +22,8 @@ Les données de chaque personne restent sur son propre téléphone.
 | Les images des rangs | `images/rangs/` |
 | Une traduction (anglais, néerlandais, italien, turc) | `js/traductions.js`, une ligne par texte |
 | La liste des langues proposées dans Réglages | `js/langue.js`, la liste `LANGUES` |
-| App payante (code d'accès Etsy), ajout d'un nouveau code | `js/premium.js`, `ACCES_TOTAL` et la liste `CODES` |
+| App payante (code d'accès Etsy) | `js/premium.js`, `ACCES_TOTAL` et la liste `CODES` |
+| Nouveau code Etsy du mois | lance `node outils/nouveau-code.mjs` (voir plus bas) |
 | Le logo (forme) | `index.html`, dans la barre du haut ; copie dans `icones/logo.svg` |
 | Les icônes de l'écran d'accueil | `icones/` |
 
@@ -42,6 +43,22 @@ Ouvre ensuite http://localhost:5173 dans Chrome. Pour voir l'app comme sur un t�
    Les deux numéros doivent être identiques. Sans ça, les téléphones gardent l'ancienne version en mémoire.
    À l'ouverture suivante, l'app installe la nouvelle version et se recharge toute seule.
 2. Envoie les fichiers sur GitHub. GitHub Pages met le site à jour en une ou deux minutes.
+
+## Changer le code Etsy chaque mois
+
+Le 1er du mois, depuis ce dossier, lance :
+
+```
+node outils/nouveau-code.mjs
+```
+
+Le script affiche le nouveau code et augmente la version tout seul. Ensuite :
+
+1. Mets le nouveau code dans le PDF de l'acheteur, puis remplace le fichier de l'annonce sur Etsy.
+2. Envoie les changements sur GitHub.
+
+Le code du mois d'avant marche encore, pour les acheteurs qui n'ont pas encore ouvert leur PDF. Les plus vieux ne marchent plus.
+Si un acheteur avec un ancien code t'écrit, envoie-lui le code du mois.
 
 ## Installer l'app sur un téléphone
 
