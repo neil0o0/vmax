@@ -105,6 +105,13 @@ export const TEXTES = [
   ["Annuler", "Cancel", "Annuleren", "Annulla", "İptal"],
   ["Enregistrer", "Save", "Opslaan", "Salva", "Kaydet"],
   ["Ajouter", "Add", "Toevoegen", "Aggiungi", "Ekle"],
+  // Données d'exemple (js/exemple.js)
+  ["Charger un exemple", "Load sample data", "Voorbeeld laden", "Carica un esempio", "Örnek yükle"],
+  ["Retirer l'exemple", "Remove sample data", "Voorbeeld verwijderen", "Rimuovi l'esempio", "Örneği kaldır"],
+  ["L'exemple remplit l'app avec 8 semaines de séances pour voir les graphiques et les rangs. Tu peux le retirer à tout moment, tes vraies séries restent.", "Sample data fills the app with 8 weeks of workouts so you can see the charts and ranks. Remove it anytime, your real sets stay.", "Het voorbeeld vult de app met 8 weken trainingen zodat je de grafieken en rangen ziet. Je kunt het altijd verwijderen, je echte sets blijven.", "L'esempio riempie l'app con 8 settimane di allenamenti per vedere grafici e ranghi. Puoi rimuoverlo quando vuoi, le tue serie vere restano.", "Örnek, grafikleri ve rütbeleri görmen için uygulamayı 8 haftalık antrenmanla doldurur. İstediğin zaman kaldırabilirsin, gerçek setlerin kalır."],
+  ["Exemple chargé : {n} séries", "Sample loaded: {n} sets", "Voorbeeld geladen: {n} sets", "Esempio caricato: {n} serie", "Örnek yüklendi: {n} set"],
+  ["Exemple retiré", "Sample data removed", "Voorbeeld verwijderd", "Esempio rimosso", "Örnek kaldırıldı"],
+  ["L'exemple n'a pas pu être chargé. Réessaie.", "The sample could not be loaded. Try again.", "Het voorbeeld kon niet worden geladen. Probeer opnieuw.", "Impossibile caricare l'esempio. Riprova.", "Örnek yüklenemedi. Tekrar dene."],
   // Programmes tout faits (js/programmes.js)
   ["Programmes tout faits", "Ready-made programs", "Kant-en-klare schema's", "Programmi pronti", "Hazır programlar"],
   ["Full body débutant", "Beginner full body", "Full body voor beginners", "Full body principianti", "Başlangıç full body"],
