@@ -26,8 +26,8 @@ export const PAIEMENT_URL = '';                      // à remplir avec ton lien
 export const ECRANS_PREMIUM = ['supplements'];       // écrans réservés au Premium
 export const THEMES_GRATUITS = ['rouge', 'nuit'];    // les autres thèmes sont Premium
 // Empreintes SHA-256 des codes promo valides (le code lui-même n'est pas dans le fichier)
-// Pour changer le code Etsy : ajoute l'empreinte du nouveau code à la fin, sans enlever les anciennes
-// (les acheteurs qui ont déjà entré un ancien code gardent l'accès).
+// Code Etsy : un nouveau chaque mois avec `node outils/nouveau-code.mjs` (garde le code du mois d'avant,
+// enlève les plus vieux). Les acheteurs qui ont déjà entré un ancien code gardent l'accès (retenu dans le téléphone).
 const CODES = [
   '2f9661b5213d87203e22131ce0da831632ce95ece6863a80850453b7e76b71de', // code promo
   '16c7acbfadfc60700f6ff8ec1fb0aa9e9e466aead26770ed4c28b4dc1331ee60', // code Etsy, décembre 2026
