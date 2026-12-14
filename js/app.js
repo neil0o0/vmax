@@ -22,6 +22,7 @@ import { RANGS_ACTIFS } from './rangs.js';
 import { estPremium, estVerrouille, statutCourt, brancherPremium, afficherPremium, ECRANS_PREMIUM, THEMES_GRATUITS } from './premium.js';
 import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
 import { brancherReglages, afficherReglagesComplets, afficherExercices } from './ecrans/reglages.js';
+import { exempleCharge, chargerExemple, retirerExemple } from './exemple.js';
 
 /* ---------- Les 9 thèmes (les couleurs sont dans css/themes.css) ---------- */
 export const THEMES = [
@@ -189,6 +190,7 @@ async function afficherProfilActif() {
 /* ---------- Réglages : sauvegarde et données du téléphone ---------- */
 async function afficherReglagesDonnees() {
   const [reglages, nombreSeries, protegees] = await Promise.all([lireTousLesReglages(), compter('series'), donneesProtegees()]);
+  document.getElementById('boutonExemple').textContent = (await exempleCharge()) ? "Retirer l'exemple" : 'Charger un exemple';
 
   document.getElementById('rappelActif').checked = reglages.sauvegarde.rappel;
   document.getElementById('derniereSauvegarde').textContent = reglages.sauvegarde.derniere
@@ -333,6 +335,25 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
   });
 }
+
+/* ---------- Données d'exemple (Réglages > Contenu, voir js/exemple.js) ---------- */
+document.getElementById('boutonExemple').addEventListener('click', async (e) => {
+  const bouton = e.currentTarget;
+  bouton.disabled = true;
+  try {
+    if (await exempleCharge()) {
+      await retirerExemple();
+      afficherMessage('Exemple retiré');
+    } else {
+      const n = await chargerExemple();
+      afficherMessage(`Exemple chargé : ${n.toLocaleString(LOCALE)} séries`);
+    }
+  } catch (err) {
+    afficherMessage("L'exemple n'a pas pu être chargé. Réessaie.", 3200);
+  }
+  bouton.disabled = false;
+  afficherReglagesDonnees();
+});
 
 /* ---------- Sections repliables (écran Séance) ----------
    Chaque <details class="repliable" data-section="…"> garde son état ouvert/fermé
