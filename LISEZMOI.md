@@ -54,7 +54,9 @@ node outils/nouveau-code.mjs
 
 Le script affiche le nouveau code et augmente la version tout seul. Ensuite :
 
-1. Mets le nouveau code dans le PDF de l'acheteur, puis remplace le fichier de l'annonce sur Etsy.
+1. Refais le PDF de l'acheteur avec ce code : `node outils/pdf-acheteur.mjs VMAX-XXXX-XXXX`.
+   Ouvre le fichier `vmax-guide.html` créé (hors du dépôt), imprime-le en PDF (format Letter, sans marges, arrière-plans cochés),
+   puis remplace le fichier de l'annonce sur Etsy.
 2. Envoie les changements sur GitHub.
 
 Le code du mois d'avant marche encore, pour les acheteurs qui n'ont pas encore ouvert leur PDF. Les plus vieux ne marchent plus.
