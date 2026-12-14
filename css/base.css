@@ -206,3 +206,11 @@ main {
 /* App payante sans code d'accès : seul l'écran du code est visible (voir js/premium.js, ACCES_TOTAL) */
 .verrouille .onglets,
 .verrouille .actions { display: none; }
+
+/* Sections repliables (écran Séance) : le titre est un bouton, la flèche tourne quand c'est ouvert */
+.repliable > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--toucher); margin-top: 12px; margin-bottom: 0; cursor: pointer; }
+.repliable > summary::-webkit-details-marker { display: none; }
+.repliable > summary .fleche { width: 16px; height: 16px; flex-shrink: 0; transition: transform var(--duree) var(--courbe); }
+.repliable[open] > summary .fleche { transform: rotate(90deg); }
+.repliable[open] > summary { margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .repliable > summary .fleche { transition: none; } }
