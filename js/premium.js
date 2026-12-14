@@ -17,13 +17,21 @@
 import { afficherMessage } from './outils.js';
 
 export const PREMIUM_ACTIF = true;                   // false = tout est gratuit, aucun verrou
+// true = toute l'app est payante (vente sur Etsy) : sans code d'accès, seul l'écran du code s'affiche.
+// Pas d'essai ni d'abonnement dans ce mode. false = ancien modèle (gratuit + Premium).
+export const ACCES_TOTAL = true;
 export const ESSAI_JOURS = 7;
 export const PRIX = '4,99';
 export const PAIEMENT_URL = '';                      // à remplir avec ton lien de paiement (ex. un lien Stripe)
 export const ECRANS_PREMIUM = ['supplements'];       // écrans réservés au Premium
 export const THEMES_GRATUITS = ['rouge', 'nuit'];    // les autres thèmes sont Premium
 // Empreintes SHA-256 des codes promo valides (le code lui-même n'est pas dans le fichier)
-const CODES = ['2f9661b5213d87203e22131ce0da831632ce95ece6863a80850453b7e76b71de'];
+// Pour changer le code Etsy : ajoute l'empreinte du nouveau code à la fin, sans enlever les anciennes
+// (les acheteurs qui ont déjà entré un ancien code gardent l'accès).
+const CODES = [
+  '2f9661b5213d87203e22131ce0da831632ce95ece6863a80850453b7e76b71de', // code promo
+  '16c7acbfadfc60700f6ff8ec1fb0aa9e9e466aead26770ed4c28b4dc1331ee60', // code Etsy, décembre 2026
+];
 
 const CLE = 'vmax_premium';
 const JOUR = 86400000;
@@ -45,12 +53,19 @@ function essaiRestant() {
 
 export function estPremium() {
   if (!PREMIUM_ACTIF) return true;
+  if (ACCES_TOTAL) return !!lire().code;
   return !!lire().code || (essaiRestant() || 0) > 0;
+}
+
+// App payante et pas encore de code : tout est verrouillé sauf l'écran du code
+export function estVerrouille() {
+  return PREMIUM_ACTIF && ACCES_TOTAL && !lire().code;
 }
 
 // Texte court pour la ligne Premium des Réglages
 export function statutCourt() {
   if (!PREMIUM_ACTIF) return '';
+  if (ACCES_TOTAL) return lire().code ? 'Accès complet' : '';
   // Les textes sont traduits tout seuls à l'affichage (voir js/langue.js) : on les écrit en français
   if (lire().code) return 'Accès offert';
   const j = essaiRestant();
@@ -66,6 +81,14 @@ async function empreinte(texte) {
 
 export function afficherPremium() {
   const { code } = lire();
+  if (ACCES_TOTAL) {
+    $('accesCarte').hidden = !!code;
+    $('premiumOffre').hidden = true;
+    $('premiumPaiement').hidden = true;
+    $('premiumCodeTitre').textContent = "Code d'accès";
+    $('premiumEtat').textContent = code ? 'Accès complet : tout est débloqué.' : '';
+    return Promise.resolve();
+  }
   const j = essaiRestant();
   $('premiumEtat').textContent = code ? 'Accès offert avec ton code promo : tout est débloqué.'
     : j === null ? "Tu n'as pas encore démarré l'essai."

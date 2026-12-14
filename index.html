@@ -456,6 +456,12 @@
 
     <!-- Premium : essai de 7 jours, code promo, paiement (voir js/premium.js) -->
     <section class="ecran" id="ecran-premium" aria-labelledby="titre">
+      <!-- App payante (ACCES_TOTAL dans js/premium.js) : seul ce bloc et le code sont visibles -->
+      <div class="carte premium-carte" id="accesCarte" hidden>
+        <p class="premium-gros"><b>Bienvenue dans VMAX</b></p>
+        <p class="note">Entre le code d'accès qui se trouve dans le PDF reçu après ton achat. Tu ne le tapes qu'une seule fois.</p>
+      </div>
+      <div id="premiumOffre">
       <div class="carte premium-carte">
         <p class="premium-gros"><b>7 jours gratuits</b>, puis <b>4,99 € par mois</b></p>
         <p class="note">Aucune carte demandée pour l'essai.</p>
@@ -467,19 +473,22 @@
       </div>
       <p class="premium-etat" id="premiumEtat" aria-live="polite"></p>
       <button class="bouton bouton-principal" type="button" id="premiumEssai">Démarrer l'essai gratuit de 7 jours</button>
+      </div>
 
-      <div class="etiquette"><label for="premiumCode">Code promo</label></div>
+      <div class="etiquette"><label for="premiumCode" id="premiumCodeTitre">Code promo</label></div>
       <div class="carte complements-ajout">
         <input class="champ-texte" id="premiumCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VMAX-XXXX-XXXX">
         <span class="edition-actions"><button class="bouton" type="button" id="premiumCodeOk">Valider</button></span>
       </div>
 
+      <div id="premiumPaiement">
       <div class="etiquette">Paiement</div>
       <div class="carte">
         <div class="ligne"><span class="ligne-titre">VMAX Premium, par mois</span><span class="ligne-valeur nombre" id="premiumPrixLigne">4,99 €</span></div>
       </div>
       <button class="bouton bouton-secondaire bouton-large" type="button" id="premiumPayer">Payer par abonnement</button>
       <p class="note">Le paiement passe par un site sécurisé d'un prestataire : tu ne tapes jamais ta carte dans VMAX.</p>
+      </div>
     </section>
 
     <section class="ecran" id="ecran-reglages" aria-labelledby="titre">

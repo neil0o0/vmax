@@ -19,7 +19,7 @@ import { brancherResume, afficherResume } from './ecrans/resume.js';
 import { brancherProgres, afficherProgres } from './ecrans/progres.js';
 import { brancherRanked, afficherRanked } from './ecrans/ranked.js';
 import { RANGS_ACTIFS } from './rangs.js';
-import { estPremium, statutCourt, brancherPremium, afficherPremium, ECRANS_PREMIUM, THEMES_GRATUITS } from './premium.js';
+import { estPremium, estVerrouille, statutCourt, brancherPremium, afficherPremium, ECRANS_PREMIUM, THEMES_GRATUITS } from './premium.js';
 import { brancherSupplements, afficherSupplements } from './ecrans/supplements.js';
 import { brancherReglages, afficherReglagesComplets, afficherExercices } from './ecrans/reglages.js';
 
@@ -53,7 +53,8 @@ const ECRANS = {
   ranked:        { titre: 'Ranked', afficher: () => afficherRanked() },
   minuteur:    { titre: 'Minuteur', afficher: () => afficherMinuteur() },
   supplements:   { titre: 'Suppléments', afficher: () => afficherSupplements() },
-  premium:       { titre: 'Premium', retour: () => ({ texte: 'Réglages', ecran: 'reglages' }), afficher: () => afficherPremium() },
+  // App verrouillée (pas encore de code d'accès) : pas de bouton retour, l'écran du code est le seul accessible
+  premium:       { titre: () => (estVerrouille() ? 'VMAX' : 'Premium'), get retour() { return estVerrouille() ? null : () => ({ texte: 'Réglages', ecran: 'reglages' }); }, afficher: () => afficherPremium() },
   reglages:      { titre: 'Réglages', afficher: () => Promise.all([afficherReglagesComplets(), afficherReglagesMinuteur(), afficherReglagesDonnees()]) },
   exercices:     { titre: 'Exercices', retour: () => ({ texte: 'Réglages', ecran: 'reglages' }), afficher: () => afficherExercices() },
 };
@@ -219,6 +220,7 @@ document.getElementById('rappelActif').addEventListener('change', async (e) => {
 function ecranDepuisAdresse() {
   const nom = location.hash.replace('#', '');
   if (nom === 'ranked' && !RANGS_ACTIFS) return ECRAN_PAR_DEFAUT; // rangs coupés : l'ancienne adresse #ranked ramène à Séance
+  if (estVerrouille()) return 'premium'; // app payante sans code : seul l'écran du code d'accès
   if (ECRANS_PREMIUM.includes(nom) && !estPremium()) return 'premium'; // écran réservé : on montre l'offre Premium
   return ECRANS[nom] ? nom : ECRAN_PAR_DEFAUT;
 }
@@ -237,6 +239,7 @@ function afficherEcran(nom) {
   precedent = ecranAffiche;
   ecranAffiche = nom;
   const onglet = ecran.onglet || nom;
+  document.body.classList.toggle('verrouille', estVerrouille()); // cache les onglets et les réglages
   document.querySelectorAll('.ecran').forEach(el => el.classList.toggle('actif', el.id === 'ecran-' + nom));
   document.querySelectorAll('.onglet').forEach(b => {
     if (b.dataset.ecran === onglet) b.setAttribute('aria-current', 'page');
@@ -336,7 +339,7 @@ document.getElementById('version').textContent = VERSION;
 document.getElementById('premiumStatut').textContent = statutCourt();
 document.getElementById('ouvrirPremium').addEventListener('click', () => allerA('premium'));
 // Après un essai ou un code : on réaffiche l'écran demandé (et le thème)
-brancherPremium({ apres: () => { appliquerTheme(); document.getElementById('premiumStatut').textContent = statutCourt(); afficherEcran(ecranDepuisAdresse()); } });
+brancherPremium({ apres: () => { appliquerTheme(); document.getElementById('premiumStatut').textContent = statutCourt(); if (location.hash === '#premium') history.replaceState(null, '', '#' + ECRAN_PAR_DEFAUT); afficherEcran(ecranDepuisAdresse()); } });
 afficherLangues();
 appliquerTheme();
 brancherSauvegarde();

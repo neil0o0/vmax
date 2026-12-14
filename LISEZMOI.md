@@ -20,6 +20,7 @@ Les données de chaque personne restent sur son propre téléphone.
 | Les images des rangs | `images/rangs/` |
 | Une traduction (anglais, néerlandais, italien, turc) | `js/traductions.js`, une ligne par texte |
 | La liste des langues proposées dans Réglages | `js/langue.js`, la liste `LANGUES` |
+| App payante (code d'accès Etsy), ajout d'un nouveau code | `js/premium.js`, `ACCES_TOTAL` et la liste `CODES` |
 | Le logo (forme) | `index.html`, dans la barre du haut ; copie dans `icones/logo.svg` |
 | Les icônes de l'écran d'accueil | `icones/` |
 
