@@ -10,6 +10,7 @@
    ========================================================= */
 
 import { LOCALE, t } from '../langue.js';
+import { UNITE, enUnite, enKg } from '../unite.js';
 import { lireTout, lireReglage, ecrireReglage, ecrireEnUneFois, supprimerTout } from '../donnees.js';
 import { listeParGroupe, EXERCICES, GROUPES, cle } from '../exercices.js';
 import { afficherMessage, echapper, lireNombre, formatNombre, pluriel } from '../outils.js';
@@ -63,7 +64,7 @@ export async function afficherReglagesComplets() {
 
   // Toi : poids du corps et sexe du profil actif
   const moi = profils.find((p) => p.id === actif) || profils[0];
-  $('reglagePoidsCorps').value = moi.poidsCorps ? String(moi.poidsCorps).replace('.', ',') : '';
+  $('reglagePoidsCorps').value = moi.poidsCorps ? String(Math.round(enUnite(moi.poidsCorps) * 10) / 10).replace('.', ',') : '';
   document.querySelectorAll('#reglageSexe [data-sexe]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sexe === moi.sexe)));
 
   // Contenu
@@ -212,10 +213,10 @@ export function brancherReglages(navigation) {
     await changerProfils((profils) => profils.map((p) => (p.id === actif ? { ...p, ...changement } : p)));
   };
   $('reglagePoidsCorps').addEventListener('change', async () => {
-    const poids = lireNombre($('reglagePoidsCorps').value);
-    if (!Number.isFinite(poids) || poids < 30 || poids > 250) { afficherMessage('Indique ton poids du corps en kg'); return; }
+    const poids = enKg(lireNombre($('reglagePoidsCorps').value));
+    if (!Number.isFinite(poids) || poids < 30 || poids > 250) { afficherMessage(`Indique ton poids du corps en ${UNITE}`); return; }
     await enregistrerToi({ poidsCorps: poids });
-    afficherMessage(`Poids du corps : ${formatNombre(poids, 1)} kg`);
+    afficherMessage(`Poids du corps : ${formatNombre(enUnite(poids), 1)} ${UNITE}`);
   });
   $('reglageSexe').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-sexe]');

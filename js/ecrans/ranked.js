@@ -11,6 +11,7 @@
    ========================================================= */
 
 import { LOCALE, t } from '../langue.js';
+import { UNITE, enUnite, enKg } from '../unite.js';
 import { lireTout, lireReglage, ecrireReglage } from '../donnees.js';
 import { listeParGroupe, EXERCICES, cle } from '../exercices.js';
 import { decrireSerie } from '../calculs.js';
@@ -42,10 +43,10 @@ export async function afficherRanked() {
   // Profil de force
   const p = contexte.profilForce;
   $('forceResume').textContent = contexte.connu
-    ? `${p.sexe === 'f' ? 'Femme' : 'Homme'} · ${formatNombre(p.poidsCorps, 1)} kg`
-    : 'Homme · 80 kg (par défaut)';
+    ? `${p.sexe === 'f' ? 'Femme' : 'Homme'} · ${formatNombre(enUnite(p.poidsCorps), 1)} ${UNITE}`
+    : `Homme · ${formatNombre(enUnite(80), 0)} ${UNITE} (par défaut)`;
   $('forceAvertissement').hidden = contexte.connu;
-  $('forcePoids').value = contexte.connu ? String(p.poidsCorps).replace('.', ',') : '';
+  $('forcePoids').value = contexte.connu ? String(Math.round(enUnite(p.poidsCorps) * 10) / 10).replace('.', ',') : '';
   document.querySelectorAll('#forceSexe [data-sexe]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.sexe === p.sexe)));
   if (!contexte.connu) $('forceFormulaire').hidden = false;
 
@@ -194,9 +195,9 @@ export function brancherRanked() {
     document.querySelectorAll('#forceSexe [data-sexe]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
   });
   $('forceEnregistrer').addEventListener('click', async () => {
-    const poids = lireNombre($('forcePoids').value);
+    const poids = enKg(lireNombre($('forcePoids').value));
     const choix = document.querySelector('#forceSexe [aria-checked="true"]');
-    if (!Number.isFinite(poids) || poids < 30 || poids > 250) { afficherMessage('Indique ton poids du corps en kg'); return; }
+    if (!Number.isFinite(poids) || poids < 30 || poids > 250) { afficherMessage(`Indique ton poids du corps en ${UNITE}`); return; }
     if (!choix) { afficherMessage('Choisis homme ou femme'); return; }
     const [profils, actif] = await Promise.all([lireReglage('profils'), lireReglage('profilActif')]);
     await ecrireReglage('profils', profils.map((p) => (p.id === actif ? { ...p, poidsCorps: poids, sexe: choix.dataset.sexe } : p)));

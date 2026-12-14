@@ -9,6 +9,7 @@
    ========================================================= */
 
 import { LOCALE, t } from '../langue.js';
+import { UNITE, enUnite, enKg } from '../unite.js';
 import { lireTout, ecrire, supprimer, lireReglage, protegerDonnees } from '../donnees.js';
 import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
@@ -121,12 +122,23 @@ export function retourSaisie() {
 function creerSelecteurs() {
   if (selecteurs) return;
   selecteurs = {
-    poids: creerSelecteur({ conteneur: $('selecteurPoids'), nom: 'Poids', unite: 'kg', min: 0, max: 250, pas: 0.5, largeur: 11, grandTous: 5, decimales: 1, auChangement: mettreAJourDirect }),
+    poids: selecteurPoids(),
     reps: creerSelecteur({ conteneur: $('selecteurReps'), nom: 'Répétitions', unite: 'reps', min: 1, max: 60, pas: 1, largeur: 17, grandTous: 5, auChangement: mettreAJourDirect }),
     duree: creerChamp({ conteneur: $('champDuree'), nom: 'Durée', unite: 'min', min: 0, max: 300, pas: 1 }),
     distance: creerChamp({ conteneur: $('champDistance'), nom: 'Distance', unite: 'km', min: 0, max: 100, pas: 0.1, decimales: 1 }),
     vitesse: creerChamp({ conteneur: $('champVitesse'), nom: 'Vitesse', unite: 'km/h', min: 0, max: 30, pas: 0.5, decimales: 1 }),
     inclinaison: creerChamp({ conteneur: $('champInclinaison'), nom: 'Inclinaison', unite: '%', min: 0, max: 20, pas: 0.5, decimales: 1 }),
+  };
+}
+
+// La règle affiche l'unité choisie ; le reste de l'écran lit et donne des kg
+function selecteurPoids() {
+  const lb = UNITE === 'lb';
+  const regle = creerSelecteur({ conteneur: $('selecteurPoids'), nom: 'Poids', unite: UNITE, min: 0, max: lb ? 550 : 250, pas: lb ? 1 : 0.5, largeur: 11, grandTous: 5, decimales: 1, auChangement: mettreAJourDirect });
+  return {
+    get valeur() { return enKg(regle.valeur); },
+    definir: (kg, anime) => regle.definir(Math.round(enUnite(kg) * (lb ? 1 : 2)) / (lb ? 1 : 2), anime),
+    recaler: () => regle.recaler(),
   };
 }
 
@@ -159,7 +171,7 @@ function basculerMode(mode) {
   const corps = mode === 'corps';
   $('etiquettePoids').textContent = corps ? 'Lest' : 'Poids';
   $('notePoids').hidden = !corps;
-  $('selecteurPoids').querySelector('input').setAttribute('aria-label', corps ? 'Lest en kg' : 'Poids en kg');
+  $('selecteurPoids').querySelector('input').setAttribute('aria-label', corps ? `Lest en ${UNITE}` : `Poids en ${UNITE}`);
 }
 
 function preremplir(derniere, mode) {
@@ -195,7 +207,7 @@ function afficherDerniereFois(toutes, mode) {
   $('conseil').hidden = conseil == null;
   if (conseil != null) {
     $('conseil').dataset.poids = String(conseil);
-    $('conseilTexte').textContent = `Essaie ${formatPoids(conseil)} kg`;
+    $('conseilTexte').textContent = `Essaie ${formatPoids(conseil)} ${UNITE}`;
   }
 }
 
@@ -230,8 +242,8 @@ function mettreAJourDirect() {
   } else {
     const force = forceEstimee(essai.poids, essai.reps);
     const forceRecord = forceEstimee(record.poids, record.reps);
-    titre = bat ? 'Nouveau record si tu valides' : `Force estimée ${un(force)} kg`;
-    detail = bat ? `Force estimée ${un(force)} kg, contre ${un(forceRecord)} kg` : `Ton record : ${un(forceRecord)} kg (${decrireSerie(record, mode)})`;
+    titre = bat ? 'Nouveau record si tu valides' : `Force estimée ${un(enUnite(force))} ${UNITE}`;
+    detail = bat ? `Force estimée ${un(enUnite(force))} ${UNITE}, contre ${un(enUnite(forceRecord))} ${UNITE}` : `Ton record : ${un(enUnite(forceRecord))} ${UNITE} (${decrireSerie(record, mode)})`;
   }
   bandeau.hidden = false;
   bandeau.classList.toggle('record', bat);

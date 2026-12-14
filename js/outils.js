@@ -3,6 +3,7 @@
    ========================================================= */
 
 import { LOCALE, t } from './langue.js';
+import { enUnite } from './unite.js';
 
 /* ---------- Message en bas de l'écran ---------- */
 let minuterieMessage;
@@ -78,9 +79,9 @@ function joursCalendaires(date) {
 }
 
 /* ---------- Nombres ---------- */
-// 80 → « 80,0 » ; 82,25 → « 82,25 »
+// 80 → « 80,0 » ; 82,25 → « 82,25 » (converti en lb si c'est l'unité choisie)
 export function formatPoids(kg) {
-  return kg.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  return enUnite(kg).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 }
 
 // 6.5 → « 6,5 » ; 30 → « 30 »

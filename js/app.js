@@ -7,6 +7,7 @@
    ========================================================= */
 
 import { LANGUES, LANGUE, LOCALE, t } from './langue.js';
+import { UNITE } from './unite.js';
 import { lire, compter, ecrireReglage, lireReglage, lireTousLesReglages, donneesProtegees } from './donnees.js';
 import { brancherSauvegarde, afficherRappel, preparerFichier } from './sauvegarde.js';
 import { afficherMessage, dateLisible } from './outils.js';
@@ -174,6 +175,25 @@ document.getElementById('listeLangues').addEventListener('click', async (e) => {
   preferences.langue = bouton.dataset.langue;
   ecrireCopie();
   // On attend l'écriture dans la base avant de recharger, sinon l'ancienne langue reviendrait
+  try { await ecrireReglage('preferences', preferences); } catch (err) { /* la copie suffit pour recharger */ }
+  location.reload();
+});
+
+/* ---------- Unité de poids (kg ou lb, voir js/unite.js) ----------
+   Comme la langue : changer d'unité recharge l'app. */
+function afficherUnites() {
+  document.getElementById('listeUnites').innerHTML = [['kg', 'Kilogrammes (kg)'], ['lb', 'Livres (lb)']].map(([id, nom]) => `
+    <button class="ligne" type="button" role="radio" aria-checked="${id === UNITE}" data-unite="${id}">
+      <span class="ligne-titre">${nom}</span>${id === UNITE ? COCHE : ''}
+    </button>`).join('');
+  document.querySelectorAll('.unite-poids').forEach((e) => { e.textContent = UNITE; });
+}
+
+document.getElementById('listeUnites').addEventListener('click', async (e) => {
+  const bouton = e.target.closest('[data-unite]');
+  if (!bouton || bouton.dataset.unite === UNITE) return;
+  preferences.unite = bouton.dataset.unite;
+  ecrireCopie();
   try { await ecrireReglage('preferences', preferences); } catch (err) { /* la copie suffit pour recharger */ }
   location.reload();
 });
@@ -377,6 +397,7 @@ document.getElementById('ouvrirPremium').addEventListener('click', () => allerA(
 // Après un essai ou un code : on réaffiche l'écran demandé (et le thème)
 brancherPremium({ apres: () => { appliquerTheme(); document.getElementById('premiumStatut').textContent = statutCourt(); if (location.hash === '#premium') history.replaceState(null, '', '#' + ECRAN_PAR_DEFAUT); afficherEcran(ecranDepuisAdresse()); } });
 afficherLangues();
+afficherUnites();
 appliquerTheme();
 brancherSauvegarde();
 brancherSeance({ allerA });

@@ -12,6 +12,7 @@ import { lireTout, lireReglage } from '../donnees.js';
 import { listeParGroupe, trouverExercice } from '../exercices.js';
 import { meilleure, decrireSerie, conseilProgression, formatDuree } from '../calculs.js';
 import { afficherMessage, echapper, jourCourt, cleDuJour, formatPoids, pluriel } from '../outils.js';
+import { UNITE } from '../unite.js';
 import {
   seanceEnCours, demarrerSeanceType, seriesDeLaSeance, seancesTypes,
   enregistrerSeanceType, supprimerSeanceType, terminerSeance,
@@ -123,7 +124,7 @@ export async function afficherSeanceType() {
         const top = mode === 'cardio' ? derniere[0] : meilleure(derniere, mode);
         sousTitre = `Dernière fois : ${decrireSerie(top, mode)} · ${jourCourt(top.date)}`;
         const poids = conseilProgression(avant, mode);
-        if (poids != null) conseil = `<span class="conseil-petit">${FLECHE_HAUT}Essaie ${formatPoids(poids)} kg</span>`;
+        if (poids != null) conseil = `<span class="conseil-petit">${FLECHE_HAUT}Essaie ${formatPoids(poids)} ${UNITE}</span>`;
       } else {
         sousTitre = 'Pas encore fait';
       }

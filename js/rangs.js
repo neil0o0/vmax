@@ -13,6 +13,7 @@
 import { STANDARDS, REFERENCES, niveauElite } from './standards.js';
 import { forceEstimee } from './calculs.js';
 import { formatNombre } from './outils.js';
+import { UNITE, enUnite } from './unite.js';
 import { lireReglage } from './donnees.js';
 
 /* INTERRUPTEUR DES RANGS (30 nov. 2026) : false = les rangs sont coupés (onglet Ranked caché,
@@ -118,7 +119,7 @@ function ceQuilManque(rang, meilleure, reference, poidsCorps) {
   if (reference.parCote) total = (total - POIDS_BARRE) / 2; // ramené au poids par côté, comme il est noté
   const poids = Math.ceil(total * 2 - 1e-9) / 2;
   const ecart = Math.max(0.5, poids - meilleure.poids);
-  return `+${formatNombre(ecart, 1)} kg × ${meilleure.reps} ${pour}`;
+  return `+${formatNombre(enUnite(ecart), 1)} ${UNITE} × ${meilleure.reps} ${pour}`;
 }
 
 /* ---------- Ce qu'il faut pour classer : profil, difficulté, exercices perso ---------- */

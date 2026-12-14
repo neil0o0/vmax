@@ -9,12 +9,14 @@
    ========================================================= */
 
 import { formatPoids, formatNombre, cleDuJour } from './outils.js';
+import { UNITE, enKg } from './unite.js';
 
 /* Conseil de progression (exercices avec charge) :
    si, à ta dernière séance, tu as fait au moins 12 reps à ton poids le plus lourd,
    l'app te propose d'ajouter 2,5 kg. */
 export const REPS_POUR_MONTER = 12;
-export const PAS_PROGRESSION = 2.5;
+// En lb : +5 lb, la plus petite paire de disques courante
+export const PAS_PROGRESSION = UNITE === 'lb' ? enKg(5) : 2.5;
 
 export function forceEstimee(poids, reps) {
   return reps > 0 ? poids * (1 + reps / 30) : 0;
@@ -68,7 +70,7 @@ export function decrireSerie(serie, mode) {
   }
   if (mode === 'corps') {
     const reps = `${serie.reps} rep${serie.reps > 1 ? 's' : ''}`;
-    return serie.poids > 0 ? `${reps} + ${formatPoids(serie.poids)} kg` : reps;
+    return serie.poids > 0 ? `${reps} + ${formatPoids(serie.poids)} ${UNITE}` : reps;
   }
-  return `${formatPoids(serie.poids)} kg × ${serie.reps}`;
+  return `${formatPoids(serie.poids)} ${UNITE} × ${serie.reps}`;
 }

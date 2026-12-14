@@ -6,6 +6,7 @@
    ========================================================= */
 
 import { LOCALE, t } from '../langue.js';
+import { UNITE, enUnite, enKg } from '../unite.js';
 import { lireReglage } from '../donnees.js';
 import { decrireSerie, forceEstimee, formatDuree } from '../calculs.js';
 import { afficherMessage, echapper, pluriel } from '../outils.js';
@@ -35,7 +36,7 @@ export async function afficherResume() {
   $('resumeQuand').textContent = (r.nom ? `${r.nom} · ` : '') + jour;
   $('resumeDuree').textContent = formatDuree(r.duree);
   $('resumeSeries').textContent = String(r.nombreSeries);
-  $('resumeTotal').textContent = `${Math.round(r.total).toLocaleString(LOCALE)} kg`;
+  $('resumeTotal').textContent = `${Math.round(enUnite(r.total)).toLocaleString(LOCALE)} ${UNITE}`;
   $('resumeRecords').textContent = String(r.records.length);
 
   // Montées de rang
@@ -51,7 +52,7 @@ export async function afficherResume() {
     const un = (n) => n.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const detail = x.mode === 'corps'
       ? `+${x.serie.reps - x.ancien.reps} rep${x.serie.reps - x.ancien.reps > 1 ? 's' : ''}`
-      : `Force estimée ${un(forceEstimee(x.serie.poids, x.serie.reps))} kg`;
+      : `Force estimée ${un(enUnite(forceEstimee(x.serie.poids, x.serie.reps)))} ${UNITE}`;
     return `<div class="ligne">
       <span class="ligne-texte"><span class="ligne-titre">${echapper(x.nom)}</span><span class="ligne-sous-titre nombre">${echapper(detail)}</span></span>
       <span class="valeur-forte nombre">${echapper(decrireSerie(x.serie, x.mode))}</span>

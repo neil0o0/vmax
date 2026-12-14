@@ -348,7 +348,7 @@
         <div id="forceFormulaire" hidden>
           <label class="ligne" for="forcePoids">
             <span class="ligne-titre">Poids du corps</span>
-            <span class="champ-objectif"><input id="forcePoids" type="text" inputmode="decimal" autocomplete="off" placeholder="80"><span>kg</span></span>
+            <span class="champ-objectif"><input id="forcePoids" type="text" inputmode="decimal" autocomplete="off" placeholder="80"><span class="unite-poids">kg</span></span>
           </label>
           <div class="ligne">
             <span class="ligne-titre" id="forceSexeTitre">Sexe</span>
@@ -525,7 +525,7 @@
       <div class="carte">
         <label class="ligne" for="reglagePoidsCorps">
           <span class="ligne-titre">Poids du corps</span>
-          <span class="champ-objectif"><input id="reglagePoidsCorps" type="text" inputmode="decimal" autocomplete="off" placeholder="80"><span>kg</span></span>
+          <span class="champ-objectif"><input id="reglagePoidsCorps" type="text" inputmode="decimal" autocomplete="off" placeholder="80"><span class="unite-poids">kg</span></span>
         </label>
         <div class="ligne">
           <span class="ligne-titre" id="reglageSexeTitre">Sexe</span>
@@ -540,6 +540,9 @@
 
       <div class="etiquette" id="etiquetteLangue">Langue</div>
       <div class="carte" id="listeLangues" role="radiogroup" aria-labelledby="etiquetteLangue"></div>
+
+      <div class="etiquette" id="etiquetteUnite">Unité de poids</div>
+      <div class="carte" id="listeUnites" role="radiogroup" aria-labelledby="etiquetteUnite"></div>
 
       <div class="etiquette" id="etiquetteTheme">Thème</div>
       <div class="carte">

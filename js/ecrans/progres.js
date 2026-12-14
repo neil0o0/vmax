@@ -13,6 +13,7 @@
    ========================================================= */
 
 import { LOCALE, t } from '../langue.js';
+import { UNITE, enUnite, enKg } from '../unite.js';
 import { lireTout, lireReglage, ecrire, supprimer } from '../donnees.js';
 import { trouverExercice, GROUPES, cle } from '../exercices.js';
 import { meilleure, forceEstimee, decrireSerie } from '../calculs.js';
@@ -161,9 +162,9 @@ function meilleureCardio(liste, courbe = 'distance') {
 
 function valeurDe(s, courbe) {
   switch (courbe) {
-    case 'poids': return s.poids;
+    case 'poids': return enUnite(s.poids);
     case 'reps': return s.reps;
-    case 'force': return Math.round(forceEstimee(s.poids, s.reps) * 10) / 10;
+    case 'force': return Math.round(enUnite(forceEstimee(s.poids, s.reps)) * 10) / 10;
     case 'duree': return s.duree || null;
     case 'distance': return s.distance || null;
     case 'vitesse': return s.vitesse || null;
@@ -173,7 +174,7 @@ function valeurDe(s, courbe) {
 
 function texteValeur(v, courbe) {
   switch (courbe) {
-    case 'poids': case 'force': return `${formatPoids(v)} kg`;
+    case 'poids': case 'force': return `${formatNombre(v)} ${UNITE}`; // v est déjà dans l'unité choisie
     case 'reps': return `${v} reps`;
     case 'duree': return `${formatNombre(v, 1)} min`;
     case 'distance': return `${formatNombre(v)} km`;
@@ -185,7 +186,7 @@ function texteValeur(v, courbe) {
 // Version courte pour les chiffres du haut : « 82,5 × 8 », « 12 reps », « 25 min »
 function court(s, mode) {
   if (mode === 'cardio') return s.distance ? `${formatNombre(s.distance)} km` : s.duree ? `${formatNombre(s.duree, 1)} min` : '—';
-  if (mode === 'corps') return s.poids > 0 ? `${s.reps} + ${formatPoids(s.poids)} kg` : `${s.reps} reps`;
+  if (mode === 'corps') return s.poids > 0 ? `${s.reps} + ${formatPoids(s.poids)} ${UNITE}` : `${s.reps} reps`;
   return `${formatPoids(s.poids)} × ${s.reps}`;
 }
 
@@ -289,12 +290,12 @@ function dessinerObjectif(groupe, nom, mode, toutesExercice) {
   const enReps = mode === 'corps';
   const actuel = toutesExercice.reduce((m, s) => Math.max(m, enReps ? s.reps : s.poids), 0);
   const part = Math.min(1, actuel / objectif.cible);
-  const unite = (v) => (enReps ? `${v} reps` : `${formatNombre(v)} kg`);
-  $('objectifTitre').textContent = `Objectif : ${enReps ? objectif.cible + ' reps' : formatNombre(objectif.cible) + ' kg'}`;
+  const unite = (v) => (enReps ? `${v} reps` : `${formatNombre(enUnite(v), 1)} ${UNITE}`);
+  $('objectifTitre').textContent = `Objectif : ${enReps ? objectif.cible + ' reps' : formatNombre(enUnite(objectif.cible), 1) + ' ' + UNITE}`;
   $('objectifEcheance').textContent = `${nom} · ${objectif.echeance ? "d'ici " + nomMois(objectif.echeance).toLowerCase() : 'sans date limite'}`;
   $('objectifBarre').style.width = (part * 100).toFixed(1) + '%';
   $('objectifCarte').classList.toggle('atteint', part >= 1);
-  $('objectifActuel').textContent = `${enReps ? actuel : formatNombre(actuel)} / ${unite(objectif.cible)}`;
+  $('objectifActuel').textContent = `${enReps ? actuel : formatNombre(enUnite(actuel), 1)} / ${unite(objectif.cible)}`;
   $('objectifReste').textContent = part >= 1 ? 'Objectif atteint' : `Encore ${unite(Math.round((objectif.cible - actuel) * 100) / 100)}`;
 }
 
@@ -302,9 +303,9 @@ function ouvrirFormulaireObjectif() {
   const [groupe, nom] = choix.cle.split('||');
   const mode = modeDe(groupe, nom);
   const objectif = objectifs.find((o) => o.groupe === groupe && o.exercice === nom);
-  $('objectifUnite').textContent = mode === 'corps' ? 'reps' : 'kg';
+  $('objectifUnite').textContent = mode === 'corps' ? 'reps' : UNITE;
   $('objectifCibleNom').textContent = mode === 'corps' ? 'Nombre de reps à atteindre' : 'Poids à soulever';
-  $('objectifCible').value = objectif ? String(objectif.cible).replace('.', ',') : '';
+  $('objectifCible').value = objectif ? String(mode === 'corps' ? objectif.cible : Math.round(enUnite(objectif.cible) * 10) / 10).replace('.', ',') : '';
   $('objectifDate').value = objectif ? objectif.echeance || '' : '';
   $('objectifDate').min = moisActuel();
   $('objectifSupprimer').hidden = !objectif;
@@ -401,7 +402,7 @@ export function brancherProgres() {
     const existant = objectifs.find((o) => o.groupe === groupe && o.exercice === nom);
     await ecrire('objectifs', {
       id: existant ? existant.id : 'obj_' + Date.now(),
-      profil, groupe, exercice: nom, cible,
+      profil, groupe, exercice: nom, cible: modeDe(groupe, nom) === 'corps' ? cible : enKg(cible),
       echeance: $('objectifDate').value || null,
       creeLe: existant ? existant.creeLe : new Date().toISOString(),
     });
