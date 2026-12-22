@@ -23,10 +23,11 @@ import { lireReglage } from './donnees.js';
 export const RANGS_ACTIFS = true;
 
 export const PALIERS = [5, 10, 16, 23, 31, 39, 47, 55, 63, 71, 78, 85, 90, 94, 97];
-export const NIVEAUX = ['Bronze', 'Silver', 'Gold', 'Platinium', 'Diamond'];
+export const NIVEAUX = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
 export const DIFFICULTES = { souple: 0.8, standard: 1, strict: 1.3 };
 // parCote : le poids noté est celui d'un seul côté ; charge réelle = 2 × poids noté + la barre
 export const POIDS_BARRE = 11;
+export const notePoidsParCote = (cleExercice) => !!(REFERENCES[cleExercice] && REFERENCES[cleExercice].parCote);
 export const PROFIL_FORCE_PAR_DEFAUT = { poidsCorps: 80, sexe: 'h' };
 
 // Les images des rangs (découpées dans l'image choisie le 27 nov. 2026)
@@ -34,11 +35,11 @@ export const IMAGES = {
   Bronze: 'images/rangs/rang-bronze.webp',
   Silver: 'images/rangs/rang-silver.webp',
   Gold: 'images/rangs/rang-gold.webp',
-  Platinium: 'images/rangs/rang-platinium.webp',
+  Platinum: 'images/rangs/rang-platinium.webp',
   Diamond: 'images/rangs/rang-diamond.webp',
   'Boss Mafia': 'images/rangs/rang-boss.webp',
 };
-export const COULEURS = { Bronze: '#CD7F32', Silver: '#B8BDC4', Gold: '#E8B800', Platinium: '#4DB8A6', Diamond: '#3FB4F0', 'Boss Mafia': '#FF453A' };
+export const COULEURS = { Bronze: '#CD7F32', Silver: '#B8BDC4', Gold: '#E8B800', Platinum: '#4DB8A6', Diamond: '#3FB4F0', 'Boss Mafia': '#FF453A' };
 
 /* ---------- Rang à partir d'un pourcentage ----------
    index : -1 non classé, 0 = Bronze 3 … 14 = Diamond 1, 15 = Boss Mafia */
@@ -72,7 +73,7 @@ export function referenceDe(cleExercice, profilForce, difficulte, exercicePerso)
   const multiple = DIFFICULTES[difficulte] || 1;
   if (ref.fixe) return { valeur: ref.fixe * multiple, reps: false };
   const { poidsCorps, sexe } = { ...PROFIL_FORCE_PAR_DEFAUT, ...profilForce };
-  const parCote = !!(REFERENCES[cleExercice] && REFERENCES[cleExercice].parCote);
+  const parCote = notePoidsParCote(cleExercice);
   return { valeur: niveauElite(ref.standard, poidsCorps, sexe) * multiple, reps: !!STANDARDS[ref.standard].reps, parCote };
 }
 

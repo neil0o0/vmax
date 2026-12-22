@@ -15,7 +15,7 @@ import { listeParGroupe, trouverExercice, cle } from '../exercices.js';
 import { creerSelecteur, creerChamp } from '../regle.js';
 import { note, meilleure, decrireSerie, forceEstimee, conseilProgression } from '../calculs.js';
 import { noterSerie } from '../seances.js';
-import { contexteRangs, rangExercice } from '../rangs.js';
+import { contexteRangs, rangExercice, notePoidsParCote } from '../rangs.js';
 import { montrerMontee } from './ranked.js';
 import { afficherMessage, echapper, jourCourt, jourLong, cleDuJour, vibrer, formatPoids } from '../outils.js';
 
@@ -92,6 +92,7 @@ function afficherExercicesDuGroupe(g) {
     const s = derniere.get(cle(e.groupe, e.nom));
     const morceaux = [];
     if (e.detail) morceaux.push(e.detail);
+    if (notePoidsParCote(cle(e.groupe, e.nom))) morceaux.push('Poids par côté');
     morceaux.push(s ? `${decrireSerie(s, e.mode)} · ${jourCourt(s.date)}` : 'Pas encore fait');
     const perso = e.perso ? '<span class="marque-perso">Perso</span>' : '';
     return `<button class="ligne ligne-exercice" type="button" data-groupe="${echapper(e.groupe)}" data-nom="${echapper(e.nom)}">
@@ -169,9 +170,10 @@ function basculerMode(mode) {
   $('saisieForce').hidden = cardio;
   $('saisieCardio').hidden = !cardio;
   const corps = mode === 'corps';
-  $('etiquettePoids').textContent = corps ? 'Lest' : 'Poids';
+  const nomPoids = corps ? 'Lest' : notePoidsParCote(cle(exercice.groupe, exercice.nom)) ? 'Poids par côté' : 'Poids';
+  $('etiquettePoids').textContent = nomPoids;
   $('notePoids').hidden = !corps;
-  $('selecteurPoids').querySelector('input').setAttribute('aria-label', corps ? `Lest en ${UNITE}` : `Poids en ${UNITE}`);
+  $('selecteurPoids').querySelector('input').setAttribute('aria-label', `${nomPoids} en ${UNITE}`);
 }
 
 function preremplir(derniere, mode) {

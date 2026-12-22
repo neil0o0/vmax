@@ -13,9 +13,9 @@ import { PROGRAMMES } from './programmes.js';
 import { trouverExercice } from './exercices.js';
 
 const SEMAINES = 8;
-// Charge de départ (kg) et hausse toutes les 2 semaines
+// Charge de départ (kg) et hausse toutes les 2 semaines (rowing barre : par côté, voir parCote)
 const DEPART = {
-  'Squat barre': [60, 5], 'Développé couché barre': [50, 2.5], 'Rowing barre': [45, 2.5], 'Élévations latérales': [8, 1],
+  'Squat barre': [60, 5], 'Développé couché barre': [50, 2.5], 'Rowing barre': [17.5, 1.25], 'Élévations latérales': [8, 1],
   'RDL': [60, 5], 'Développé militaire haltères': [16, 2], 'Tirage vertical': [45, 2.5], 'Fentes haltères': [14, 2], 'Barre EZ': [25, 2.5],
   'Presse à cuisses': [120, 10], 'Développé incliné haltères': [20, 2], 'Rowing haltères': [22, 2], 'Hip thrust': [70, 10], 'Extension Triceps corde': [20, 2.5],
 };
